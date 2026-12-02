@@ -19,6 +19,7 @@ services:
       interval: 2s
       timeout: 3s
       retries: 20
+    networks: [jerry-net]
 
   jerry:
     build:
@@ -43,6 +44,11 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    networks: [jerry-net]
 
 volumes:
   pg_data:
+
+networks:
+  jerry-net:
+    driver: bridge

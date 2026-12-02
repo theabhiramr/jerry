@@ -47,5 +47,16 @@ export class Page extends HTMLElement {
       this.renderContent(this.data);
     }
   }
+
   // abstract methods
+
+  async load(signal) {
+    return null;
+  }
+
+  renderLoading() {
+    this.innerHTML = `<div class="spinner" role="status">
+      <span class="sr-only">Loading...</span>
+    </spinner>`;
+  }
 }

@@ -16,9 +16,7 @@ router.post('/create-post', async (req, res) => {
     }
 
     const userId = req.user.id;
-
     const client = await pool.connect();
-
 
     try {
         const result = await pool.query(

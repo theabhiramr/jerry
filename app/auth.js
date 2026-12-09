@@ -14,6 +14,13 @@ export const cookieOptions = {
 };
 
 /**
+ * Hashes a password for storing in users.hash. Use verifyLogin to check it.
+ * @param {string} password
+ * @returns {Promise<string>}
+ */
+export const hashPassword = (password) => argon2.hash(password);
+
+/**
  * Checks a username and password.
  * Returns the user's id, or null if the username doesn't exist or the
  * password is wrong (callers should show the same message for both).

@@ -41,11 +41,11 @@ export function wikiRouter() {
 
     try {
       await req.tx((client) =>
-        sites.createWiki(client, {
+        sites.create(client, {
           slug,
           name,
           description,
-          ownerId: req.user.id,
+          owner_id: req.user.id,
         }),
       );
     } catch (err) {

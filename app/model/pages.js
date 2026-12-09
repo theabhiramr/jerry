@@ -1,4 +1,4 @@
-import { one } from "../db/index.js";
+import { one, query } from "../db/index.js";
 
 /**
  * @param {import("pg").Pool | import("pg").PoolClient} pool
@@ -55,3 +55,15 @@ export async function createArticle(
   ]);
   return { ...page, current_revision_id: revision.id };
 }
+
+export const listBySite = (pool, siteId) =>
+  query(
+    pool,
+    `
+    SELECT id, site_id, title, slug, meta, created_at, updated_at
+    FROM pages
+    WHERE site_id = $1
+    ORDER BY created_at DESC
+    `,
+    [siteId],
+  );

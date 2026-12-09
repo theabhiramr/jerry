@@ -61,7 +61,7 @@ export const navbar = (user) => html`
  * @param {string} label
  * @param {object} [props]
  * @param {"submit" | "button" | "reset"} [props.type]
- * @param {"primary" | "secondary"} [props.variant]
+ * @param {"primary" | "secondary" | "danger"} [props.variant]
  * @param {string} [props.href] render a link styled as a button instead
  */
 export const button = (

@@ -21,7 +21,7 @@ export const RESERVED_WIKI_SLUGS = new Set([
 ]);
 
 /** Article slugs that would collide with /:wiki/<word> routes. */
-export const RESERVED_ARTICLE_SLUGS = new Set(["new", "edit"]);
+export const RESERVED_ARTICLE_SLUGS = new Set(["new", "edit", "delete"]);
 
 /**
  * Checks wiki form input. Returns an error message, or null if it's valid.

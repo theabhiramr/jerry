@@ -55,3 +55,81 @@ export const newWikiPage = ({ user, values = {}, error = null }) =>
       <script type="module" src="/js/elements/slug-field.js"></script>
     `,
   });
+
+/**
+ * A wiki's home page (GET /:wiki): its details and list of articles.
+ * @param {object} props
+ * @param {import("../components.js").User | null | undefined} props.user
+ * @param {{ slug: string, name: string, description: string }} props.wiki
+ * @param {{ slug: string, title: string }[]} props.articles
+ * @param {boolean} [props.canPublish] admin or editor: show "Create a new article"
+ * @param {boolean} [props.canEdit] admin: show edit and delete controls
+ * @param {string | null} [props.error]
+ */
+export const wikiPage = ({
+  user,
+  wiki,
+  articles,
+  canPublish = false,
+  canEdit = false,
+  error = null,
+}) =>
+  layout({
+    title: wiki.name,
+    user,
+    body: html`
+      <div class="card">
+        <h1>${wiki.name}</h1>
+        ${wiki.description && html`<p class="subtitle">${wiki.description}</p>`}
+        ${
+          canEdit &&
+          button("Edit Wiki", {
+            href: `/${wiki.slug}/edit`,
+            variant: "secondary",
+          })
+        }
+      </div>
+
+      <div class="card">
+        <h2>Articles</h2>
+        ${alert(error)}
+        ${
+          articles.length === 0
+            ? html`<p class="subtitle">No articles yet.</p>`
+            : html`<ul class="article-list">
+                ${articles.map(
+                  (article) =>
+                    html`<li>
+                      <a href="/${wiki.slug}/${article.slug}"
+                        >${article.title}</a
+                      >
+                    </li>`,
+                )}
+              </ul>`
+        }
+        ${
+          canPublish &&
+          button("Create a new article", { href: `/${wiki.slug}/new` })
+        }
+      </div>
+
+      ${
+        canEdit &&
+        html`<div class="card">
+          <h2>Delete Wiki</h2>
+          <p class="subtitle">
+            Deleting a wiki is permanent and cannot be undone. All articles will
+            be lost.
+          </p>
+          <form
+            method="post"
+            action="/${wiki.slug}/delete"
+            id="deleteWikiForm"
+            onsubmit="return confirm('Delete this wiki and all its articles? This cannot be undone.')"
+          >
+            ${button("Delete Wiki", { variant: "danger" })}
+          </form>
+        </div>`
+      }
+    `,
+  });

@@ -100,9 +100,14 @@ body {
 }
 
 .container {
-  max-width: 760px;
+  max-width: 1200px;
   margin: 40px auto;
   padding: 0 20px;
+}
+
+/* form pages (login, register, create wiki/article): layout({ narrow: true }) */
+.container-narrow {
+  max-width: 760px;
 }
 
 /* ---- Navbar (from js/components/navbar/navbar.css) ---- */
@@ -319,4 +324,157 @@ a.btn {
 
 .card + .card {
   margin-top: 20px;
+}
+
+.topic {
+  display: inline-block;
+  background: #e5e7eb;
+  color: #222;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 14px;
+  margin-right: 6px;
+}
+
+/* ---- Article page ---- */
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: #4f46e5;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 25px;
+}
+
+.actions form {
+  margin: 0;
+}
+
+.actions .btn {
+  width: auto;
+  margin-top: 0;
+}
+
+/* rendered markdown */
+.content {
+  max-width: 75ch;
+  margin-top: 20px;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+.content h1,
+.content h2,
+.content h3 {
+  margin: 1.4em 0 0.5em;
+}
+
+.content p,
+.content ul,
+.content ol,
+.content blockquote,
+.content pre,
+.content table {
+  margin: 0 0 1em;
+}
+
+.content ul,
+.content ol {
+  padding-left: 1.5em;
+}
+
+.content a {
+  color: #4f46e5;
+}
+
+.content code {
+  background: #f3f4f6;
+  padding: 2px 4px;
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+
+.content pre {
+  background: #f3f4f6;
+  padding: 12px;
+  border-radius: 6px;
+  overflow-x: auto;
+}
+
+.content pre code {
+  padding: 0;
+  background: none;
+}
+
+.content blockquote {
+  border-left: 4px solid #e5e7eb;
+  padding-left: 12px;
+  color: #555;
+}
+
+.content img {
+  max-width: 100%;
+}
+
+.content table {
+  border-collapse: collapse;
+}
+
+.content th,
+.content td {
+  border: 1px solid #ddd;
+  padding: 6px 10px;
+}
+
+/* ---- Content outside cards ----
+   Pages put their content (wiki lists, articles) straight on the page and
+   use .card only for action forms (login, create, delete, ...). */
+
+/* even spacing between the blocks on a page: header, sections, cards */
+.container > * + * {
+  margin-top: 32px;
+}
+
+.page-header h1 {
+  margin: 0 0 8px;
+  color: #222;
+}
+
+.page-header .subtitle {
+  margin: 0 0 12px;
+}
+
+.page-header .topic {
+  margin-bottom: 12px;
+}
+
+.page-section h1,
+.page-section h2 {
+  margin: 0 0 12px;
+  color: #222;
+}
+
+/* outside a card, buttons fit their label instead of filling the row */
+.page-header .btn,
+.page-section .btn,
+.button-container .btn {
+  display: inline-block;
+  width: auto;
+  margin-top: 16px;
+}
+
+/* list dividers need more contrast on the grey page background */
+.page-section .wiki-list li,
+.page-section .article-list li {
+  border-bottom-color: #d1d5db;
 }

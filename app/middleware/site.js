@@ -1,5 +1,6 @@
 // I am thinking of a middleware here incase we decide we want to support subdomain based pathing
 import * as sites from "../model/sites.js";
+import * as pages from "../model/pages.js";
 import { html, render } from "../views/html.js";
 import { layout } from "../views/components.js";
 
@@ -28,10 +29,41 @@ export const loadWiki = async (req, res, next) => {
       layout({
         title: "Not found",
         user: req.user,
-        body: html`<div class="card">
+        body: html`<header class="page-header">
           <h1>Wiki not found</h1>
           <p class="subtitle">There is no wiki called “${req.params.wiki}”.</p>
-        </div>`,
+        </header>`,
+      }),
+      404,
+    );
+    return;
+  }
+  next();
+};
+
+/**
+ * For page routes with :wiki and :slug params, after loadWiki: loads the
+ * article into req.article, or renders a 404 page if it doesn't exist.
+ * @type {import("express").RequestHandler}
+ */
+export const loadArticle = async (req, res, next) => {
+  req.article = await pages.findBySlug(req.db, {
+    siteId: req.wiki.id,
+    slug: req.params.slug,
+  });
+  if (!req.article) {
+    render(
+      res,
+      layout({
+        title: "Not found",
+        user: req.user,
+        body: html`<header class="page-header">
+          <h1>Article not found</h1>
+          <p class="subtitle">
+            There is no article called “${req.params.slug}” in
+            <a href="/${req.wiki.slug}">${req.wiki.name}</a>.
+          </p>
+        </header>`,
       }),
       404,
     );

@@ -1,5 +1,6 @@
 import { html } from "../html.js";
 import { layout, field, button, alert } from "../components.js";
+import { renderMarkdown } from "../../markdown.js";
 
 /**
  * "Create an article" form (converted from public/post.html).
@@ -74,18 +75,118 @@ export const newArticlePage = ({
     `,
   });
 
-export const articlePage = ({ user, wiki, article }) =>
+/** Same format for every reader, whatever the server's locale. */
+const formatDate = (date) =>
+  new Date(date).toLocaleDateString("en-US", { dateStyle: "medium" });
+
+/**
+ * Article page (GET /:wiki/:slug).
+ * @param {object} props
+ * @param {import("../components.js").User | null | undefined} props.user
+ * @param {{ slug: string, name: string }} props.wiki
+ * @param {{ slug: string, title: string, content: string, meta: { topic?: string },
+ *   author: string | null, revised_at: string }} props.article
+ *   from pages.findBySlug; author is null if the account was deleted
+ * @param {boolean} [props.canEdit] admin or editor of the wiki: show Edit/Delete
+ */
+export const articlePage = ({ user, wiki, article, canEdit = false }) =>
   layout({
     title: `${article.title} · ${wiki.name}`,
     user,
     body: html`
+      <article class="article">
+        <header class="page-header">
+          <a href="/${wiki.slug}" class="back-link">← Back to ${wiki.name}</a>
+          <h1>${article.title}</h1>
+          <p class="subtitle">
+            Last edited by ${article.author ?? "[Deleted]"} on
+            ${formatDate(article.revised_at)}
+          </p>
+          ${
+            article.meta?.topic &&
+            html`<span class="topic">Topic: ${article.meta.topic}</span>`
+          }
+          ${
+            canEdit &&
+            button("Edit", {
+              href: `/${wiki.slug}/${article.slug}/edit`,
+              variant: "secondary",
+            })
+          }
+        </header>
+        <div class="content">${renderMarkdown(article.content)}</div>
+      </article>
+
+      ${
+        canEdit &&
+        html`<div class="card">
+          <h2>Delete Article</h2>
+          <p class="subtitle">
+            Deleting an article is permanent and cannot be undone.
+          </p>
+          <form
+            method="post"
+            action="/${wiki.slug}/${article.slug}/delete"
+            onsubmit="return confirm('Delete this article? This cannot be undone.')"
+          >
+            ${button("Delete Article", { variant: "danger" })}
+          </form>
+        </div>`
+      }
+    `,
+  });
+
+export const editArticlePage = ({ user, wiki, article, error = null }) =>
+  layout({
+    title: `Edit Article · ${article.title} · ${wiki.name}`,
+    user,
+    body: html`
       <div class="card">
-        <h1>${article.title}</h1>
-        <p class="subtitle">
-          By ${article.author} on
-          ${new Date(article.created_at).toLocaleDateString()}
-        </p>
-        <div class="content">${article.content}</div>
+        <h1>Edit Article</h1>
+        <p class="subtitle">Make changes to your article.</p>
+
+        <form
+          method="post"
+          action="/${wiki.slug}/${article.slug}/edit"
+          id="editArticleForm"
+        >
+          ${field({
+            label: "Article Title",
+            name: "title",
+            value: article.title,
+            placeholder: "Enter your article title",
+            required: true,
+          })}
+          ${field({
+            label: "Article Content",
+            name: "content",
+            type: "textarea",
+            value: article.content,
+            placeholder: "Write your article here...",
+            required: true,
+          })}
+          ${field({
+            label: "Topic",
+            name: "topic",
+            value: article.meta?.topic || "",
+            placeholder: "Enter the topic",
+            required: true,
+          })}
+          ${button("Update Article")}
+        </form>
+
+        ${alert(error, "error")}
       </div>
+
+      <script>
+        // Same behaviour as post.html: disable the button while submitting.
+        document
+          .getElementById("editArticleForm")
+          .addEventListener("submit", (event) => {
+            const button = event.target.querySelector('button[type="submit"]');
+            button.disabled = true;
+            button.textContent = "Updating...";
+          });
+      </script>
     `,
   });

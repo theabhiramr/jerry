@@ -14,8 +14,10 @@ import { html } from "./html.js";
  * @param {string} props.title
  * @param {User | null | undefined} props.user
  * @param {import("./html.js").SafeHtml} props.body
+ * @param {boolean} [props.narrow] form pages: keep the page 760px wide
+ *   instead of the default wide content layout
  */
-export const layout = ({ title, user, body }) =>
+export const layout = ({ title, user, body, narrow = false }) =>
   html`<!doctype html>
     <html lang="en">
       <head>
@@ -32,7 +34,7 @@ export const layout = ({ title, user, body }) =>
       </head>
       <body>
         ${navbar(user)}
-        <main class="container">${body}</main>
+        <main class="container ${narrow && "container-narrow"}">${body}</main>
       </body>
     </html>`;
 

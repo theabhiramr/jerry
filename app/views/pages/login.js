@@ -10,6 +10,7 @@ import { layout, field, button, alert } from "../components.js";
 export const loginPage = ({ user, error = null }) =>
   layout({
     title: "Login",
+    narrow: true,
     user,
     body: html`
       <div class="card">

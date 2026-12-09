@@ -12,7 +12,7 @@ export const homePage = ({ user, wikis }) =>
     title: "Home",
     user,
     body: html`
-      <div class="card">
+      <section class="page-section">
         <h1>Wikis</h1>
         ${
           wikis.length === 0
@@ -21,19 +21,20 @@ export const homePage = ({ user, wikis }) =>
                 ${wikis.map(
                   (wiki) =>
                     html`<li>
-                      <strong>${wiki.name}</strong>
+                      <a href="/${wiki.slug}" class="wiki-link"
+                        ><strong>${wiki.name}</strong></a
+                      >
                       ${
                         wiki.description &&
                         html`<span class="subtitle">
                           — ${wiki.description}</span
                         >`
                       }
-                      <a href="/${wiki.slug}/new">Create an article</a>
                     </li>`,
                 )}
               </ul>`
         }
-      </div>
+      </section>
       <div class="button-container">
         ${button("Create a new wiki", { href: "/new-wiki" })}
       </div>

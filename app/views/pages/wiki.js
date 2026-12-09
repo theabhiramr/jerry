@@ -13,6 +13,7 @@ import { SLUG_PATTERN } from "../../wikis.js";
 export const newWikiPage = ({ user, values = {}, error = null }) =>
   layout({
     title: "Create a Wiki",
+    narrow: true,
     user,
     body: html`
       <div class="card">
@@ -78,7 +79,7 @@ export const wikiPage = ({
     title: wiki.name,
     user,
     body: html`
-      <div class="card">
+      <header class="page-header">
         <h1>${wiki.name}</h1>
         ${wiki.description && html`<p class="subtitle">${wiki.description}</p>`}
         ${
@@ -88,9 +89,9 @@ export const wikiPage = ({
             variant: "secondary",
           })
         }
-      </div>
+      </header>
 
-      <div class="card">
+      <section class="page-section">
         <h2>Articles</h2>
         ${alert(error)}
         ${
@@ -111,7 +112,7 @@ export const wikiPage = ({
           canPublish &&
           button("Create a new article", { href: `/${wiki.slug}/new` })
         }
-      </div>
+      </section>
 
       ${
         canEdit &&

@@ -2,10 +2,10 @@
 // /:wiki/new) must be registered before the :param routes that would match them.
 import express from "express";
 import { render } from "../views/html.js";
-import { newArticlePage } from "../views/pages/article.js";
+import { newArticlePage, articlePage } from "../views/pages/article.js";
 import { homePage } from "../views/pages/home.js";
 import { newWikiPage, wikiPage } from "../views/pages/wiki.js";
-import { loadWiki } from "../middleware/site.js";
+import { loadWiki, loadArticle } from "../middleware/site.js";
 import { requireLoginPage } from "../middleware/session.js";
 import * as sites from "../model/sites.js";
 import * as pages from "../model/pages.js";
@@ -152,23 +152,93 @@ export function wikiRouter() {
       throw err;
     }
 
-    // Redirect after POST so refreshing doesn't resubmit. Goes back to the
-    // form for now; switch to /:wiki/:slug once the article page exists.
-    res.redirect(
-      303,
-      `/${encodeURIComponent(req.wiki.slug)}/new?created=${encodeURIComponent(slug)}`,
+    // Redirect after POST so refreshing doesn't resubmit.
+    res.redirect(303, `/${req.wiki.slug}/${slug}`);
+  });
+
+  // Must come after the /:wiki/new routes, or "new" would be read as an
+  // article slug.
+  router.get("/:wiki/:slug", loadWiki, loadArticle, async (req, res) => {
+    // only decides whether Edit/Delete show; their routes check again
+    const membership = req.user
+      ? await sites.userSiteRole(req.db, {
+          siteId: req.wiki.id,
+          userId: req.user.id,
+        })
+      : null;
+
+    render(
+      res,
+      articlePage({
+        user: req.user,
+        wiki: req.wiki,
+        article: req.article,
+        canEdit: CAN_PUBLISH.has(membership?.role),
+      }),
     );
   });
 
-  router.get("/:wiki/:slug", loadWiki, async (req, res) => {
-    const { slug } = req.params;
-    const article = await pages.findBySlug(req.db, {
+  router.get("/:wiki/:slug/edit", loadWiki, loadArticle, async (req, res) => {
+    if (!req.user) {
+      return res.redirect(303, `/${req.wiki.slug}/${req.article.slug}`);
+    }
+
+    const membership = await sites.userSiteRole(req.db, {
       siteId: req.wiki.id,
-      slug,
+      userId: req.user.id,
     });
-    if (!article) return res.status(404).send("Article not found.");
-    render(res, newArticlePage({ user: req.user, wiki: req.wiki, article }));
+    if (!CAN_PUBLISH.has(membership?.role)) {
+      return res.redirect(303, `/${req.wiki.slug}/${req.article.slug}`);
+    }
+
+    render(
+      res,
+      newArticlePage({
+        user: req.user,
+        wiki: req.wiki,
+        values: {
+          title: req.article.title,
+          content: req.article.content,
+          topic: req.article.meta?.topic ?? "",
+        },
+        error: null,
+        success: null,
+      }),
+    );
   });
 
+  router.post("/:wiki/:slug/edit", loadWiki, loadArticle, async (req, res) => {
+    if (!req.user) {
+      return res.redirect(303, `/${req.wiki.slug}/${req.article.slug}`);
+    }
+
+    const membership = await sites.userSiteRole(req.db, {
+      siteId: req.wiki.id,
+      userId: req.user.id,
+    });
+    if (!CAN_PUBLISH.has(membership?.role)) {
+      return res.redirect(303, `/${req.wiki.slug}/${req.article.slug}`);
+    }
+
+    const values = {
+      title: String(req.body.title ?? "").trim(),
+      content: String(req.body.content ?? "").trim(),
+      topic: String(req.body.topic ?? "").trim(),
+    };
+    const fail = (status, error) =>
+      render(
+        res,
+        newArticlePage({ user: req.user, wiki: req.wiki, values, error }),
+        status,
+      );
+
+    if (!values.title || !values.content || !values.topic) {
+      return fail(400, "Please fill in all fields.");
+    }
+
+    const slug = slugify(values.title);
+    if (!slug || RESERVED_ARTICLE_SLUGS.has(slug)) {
+      return fail(400, "Please choose a different title.");
+    }
   return router;
 }

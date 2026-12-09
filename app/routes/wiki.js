@@ -3,25 +3,13 @@ import express from "express";
 import { render } from "../views/html.js";
 import { newArticlePage } from "../views/pages/article.js";
 import { homePage } from "../views/pages/home.js";
+import { newWikiPage } from "../views/pages/wiki.js";
 import { loadWiki } from "../middleware/site.js";
+import { requireLoginPage } from "../middleware/session.js";
 import * as sites from "../model/sites.js";
 import * as pages from "../model/pages.js";
-
-// Article slugs that would collide with wiki routes.
-const RESERVED_SLUGS = new Set(["new"]);
-
-/**
- * "My First Article!" -> "my-first-article"
- * @param {string} title
- */
-const slugify = (title) =>
-  title
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "") // strip accents
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 80);
+import { slugify } from "../../public/js/slugify.js";
+import { RESERVED_ARTICLE_SLUGS, validateWiki } from "../wikis.js";
 
 const CAN_PUBLISH = new Set(["admin", "editor"]);
 
@@ -31,6 +19,46 @@ export function wikiRouter() {
   router.get("/", async (req, res) => {
     const { rows: wikis } = await sites.selectAll(req.db);
     render(res, homePage({ user: req.user, wikis }));
+  });
+
+  // Must be registered before the /:wiki routes, or "new-wiki" would be read
+  // as a wiki slug. "new-wiki" is also in RESERVED_WIKI_SLUGS.
+  router.get("/new-wiki", requireLoginPage, (req, res) => {
+    render(res, newWikiPage({ user: req.user }));
+  });
+
+  router.post("/new-wiki", requireLoginPage, async (req, res) => {
+    const name = String(req.body.name ?? "").trim();
+    const description = String(req.body.description ?? "").trim();
+    // empty slug (e.g. JS off, or left blank) falls back to the name
+    const slug = String(req.body.slug ?? "").trim() || slugify(name);
+    const values = { name, slug, description };
+    const fail = (status, error) =>
+      render(res, newWikiPage({ user: req.user, values, error }), status);
+
+    const error = validateWiki(values);
+    if (error) return fail(400, error);
+
+    try {
+      await req.tx((client) =>
+        sites.createWiki(client, {
+          slug,
+          name,
+          description,
+          ownerId: req.user.id,
+        }),
+      );
+    } catch (err) {
+      if (err.code === "23505") {
+        // unique violation on sites.slug
+        return fail(409, "That slug is already taken. Please choose another.");
+      }
+      throw err;
+    }
+
+    // The wiki page (/:wiki) doesn't exist yet, so go straight to writing
+    // the first article. Change to `/${slug}` once it does.
+    res.redirect(303, `/${slug}/new`);
   });
 
   router.get("/:wiki/new", loadWiki, (req, res) => {
@@ -77,7 +105,7 @@ export function wikiRouter() {
     }
 
     const slug = slugify(values.title);
-    if (!slug || RESERVED_SLUGS.has(slug)) {
+    if (!slug || RESERVED_ARTICLE_SLUGS.has(slug)) {
       return fail(400, "Please choose a different title.");
     }
 

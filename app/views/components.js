@@ -62,9 +62,15 @@ export const navbar = (user) => html`
  * @param {object} [props]
  * @param {"submit" | "button" | "reset"} [props.type]
  * @param {"primary" | "secondary"} [props.variant]
+ * @param {string} [props.href] render a link styled as a button instead
  */
-export const button = (label, { type = "submit", variant = "primary" } = {}) =>
-  html`<button type="${type}" class="btn btn-${variant}">${label}</button>`;
+export const button = (
+  label,
+  { type = "submit", variant = "primary", href = "" } = {},
+) =>
+  href
+    ? html`<a href="${href}" class="btn btn-${variant}">${label}</a>`
+    : html`<button type="${type}" class="btn btn-${variant}">${label}</button>`;
 
 /**
  * Labelled input or textarea. Pass `value` to refill a form after an error.
@@ -76,6 +82,10 @@ export const button = (label, { type = "submit", variant = "primary" } = {}) =>
  * @param {string} [props.placeholder]
  * @param {boolean} [props.required]
  * @param {boolean} [props.readonly] shown and submitted, but not editable
+ * @param {string} [props.pattern] regex the browser checks before submitting
+ *   (inputs only; `title` is shown as the error message)
+ * @param {string} [props.title]
+ * @param {string | import("./html.js").SafeHtml} [props.hint] small text under the field
  */
 export const field = ({
   label,
@@ -85,6 +95,9 @@ export const field = ({
   placeholder = "",
   required = false,
   readonly = false,
+  pattern = "",
+  title = "",
+  hint = "",
 }) => html`
   <label class="field">
     <span class="field-label">${label}</span>
@@ -103,8 +116,11 @@ ${value}</textarea>`
             placeholder="${placeholder}"
             ${required && html`required`}
             ${readonly && html`readonly`}
+            ${pattern && html`pattern="${pattern}"`}
+            ${title && html`title="${title}"`}
           />`
     }
+    ${hint && html`<small class="field-hint">${hint}</small>`}
   </label>
 `;
 

@@ -18,3 +18,16 @@ export const requireUser = (req, res, next) => {
   }
   next();
 };
+
+/**
+ * Page-route version of requireUser: redirects logged-out visitors to /login
+ * instead of returning JSON.
+ * @type {import("express").RequestHandler}
+ */
+export const requireLoginPage = (req, res, next) => {
+  if (!req.user) {
+    res.redirect(303, "/login");
+    return;
+  }
+  next();
+};

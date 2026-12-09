@@ -1,5 +1,5 @@
 import { html } from "../html.js";
-import { layout } from "../components.js";
+import { layout, button } from "../components.js";
 
 /**
  * Home page: lists every wiki.
@@ -33,6 +33,9 @@ export const homePage = ({ user, wikis }) =>
                 )}
               </ul>`
         }
+      </div>
+      <div class="button-container">
+        ${button("Create a new wiki", { href: "/new-wiki" })}
       </div>
     `,
   });

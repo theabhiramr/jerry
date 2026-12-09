@@ -11,7 +11,7 @@ export const create = (pool, { slug, name, description, owner_id }) =>
     VALUES ($1, $2, $3, $4)
     RETURNING id, slug, name, description, owner_id, created_at
     `,
-    [slug, name, description || null, owner_id],
+    [slug, name, description ?? "", owner_id], // column is NOT NULL DEFAULT ''
   );
 
 /**
@@ -79,3 +79,25 @@ export const selectSiteBySlug = (pool, slug) =>
     "SELECT id, slug, name, description, created_at FROM sites WHERE slug = $1",
     [slug],
   );
+
+/**
+ * Creates a wiki and makes its creator an admin. Call inside an awaited
+ * transaction (req.tx) so a wiki never exists without its admin.
+ * Throws a pg error with code "23505" if the slug is taken.
+ * @param {import("pg").PoolClient} client
+ * @param {{ slug: string, name: string, description: string, ownerId: number }} wiki
+ */
+export async function createWiki(client, { slug, name, description, ownerId }) {
+  const site = await create(client, {
+    slug,
+    name,
+    description,
+    owner_id: ownerId,
+  });
+  await addMemberToSite(client, {
+    siteId: site.id,
+    userId: ownerId,
+    role: "admin",
+  });
+  return site;
+}

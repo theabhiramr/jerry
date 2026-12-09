@@ -160,12 +160,9 @@ export function wikiRouter() {
     );
   });
 
-  // Must come after the /:wiki/new routes, or "new" would be read as an
-  // article slug. Work in progress: pages.selectArticleBySlug doesn't exist
-  // yet, and it should render an article view rather than newArticlePage.
   router.get("/:wiki/:slug", loadWiki, async (req, res) => {
     const { slug } = req.params;
-    const article = await pages.selectArticleBySlug(req.db, {
+    const article = await pages.findBySlug(req.db, {
       siteId: req.wiki.id,
       slug,
     });

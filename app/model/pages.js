@@ -72,3 +72,26 @@ export const listBySite = (pool, siteId) =>
     `,
     [siteId],
   );
+
+/**
+ * One non-deleted article in a wiki, or undefined if there isn't one.
+ * @param {import("pg").Pool | import("pg").PoolClient} pool
+ * @param {{ siteId: number, slug: string }} params
+ */
+export const findBySlug = (pool, { siteId, slug }) =>
+  one(
+    pool,
+    `
+    SELECT p.id, p.site_id, p.title, p.slug, p.meta, p.created_at, p.updated_at,
+           r.content,
+           r.created_at AS revised_at,
+           u.username   AS author
+      FROM pages p
+      JOIN revisions r  ON r.id = p.current_revision_id
+      LEFT JOIN users u ON u.id = r.author_id
+     WHERE p.site_id = $1
+       AND p.slug = $2
+       AND p.deleted_at IS NULL
+    `,
+    [siteId, slug],
+  );

@@ -73,3 +73,19 @@ export const newArticlePage = ({
       </script>
     `,
   });
+
+export const articlePage = ({ user, wiki, article }) =>
+  layout({
+    title: `${article.title} · ${wiki.name}`,
+    user,
+    body: html`
+      <div class="card">
+        <h1>${article.title}</h1>
+        <p class="subtitle">
+          By ${article.author} on
+          ${new Date(article.created_at).toLocaleDateString()}
+        </p>
+        <div class="content">${article.content}</div>
+      </div>
+    `,
+  });

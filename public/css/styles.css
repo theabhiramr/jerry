@@ -259,3 +259,19 @@ body {
   background: #f3f4f6;
   color: #555;
 }
+
+.wiki-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.wiki-list li {
+  padding: 12px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.wiki-list li a {
+  margin-left: 10px;
+  color: #4f46e5;
+}

@@ -2,6 +2,7 @@
 import express from "express";
 import { render } from "../views/html.js";
 import { newArticlePage } from "../views/pages/article.js";
+import { homePage } from "../views/pages/home.js";
 import { loadWiki } from "../middleware/site.js";
 import * as sites from "../model/sites.js";
 import * as pages from "../model/pages.js";
@@ -26,6 +27,11 @@ const CAN_PUBLISH = new Set(["admin", "editor"]);
 
 export function wikiRouter() {
   const router = express.Router();
+
+  router.get("/", async (req, res) => {
+    const { rows: wikis } = await sites.selectAll(req.db);
+    render(res, homePage({ user: req.user, wikis }));
+  });
 
   router.get("/:wiki/new", loadWiki, (req, res) => {
     render(

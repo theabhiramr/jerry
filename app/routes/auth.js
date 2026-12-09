@@ -1,26 +1,17 @@
 import express from "express";
 import argon2 from "argon2";
 import crypto from "crypto";
-import { create, findByUsername, getPasswordHash } from "../model/users.js";
+import { create, findByUsername } from "../model/users.js";
 import * as sessions from "../model/sessions.js";
 import * as sites from "../model/sites.js";
 import { requireUser } from "../middleware/session.js";
+import { cookieOptions, verifyLogin } from "../auth.js";
 
 const isEmpty = (value) =>
 	value == null || (typeof value === "string" && value.trim() === "");
 
 export function authRouter() {
 	const router = express.Router();
-
-	const WEEK_IN_MS = 1000 * 60 * 60 * 24 * 7;
-
-	/** @type {import("express").CookieOptions} */
-	let cookieOptions = {
-		httpOnly: true,
-		secure: true,
-		sameSite: "strict",
-		maxAge: WEEK_IN_MS,
-	};
 
 	let tokens = {};
 
@@ -89,31 +80,19 @@ export function authRouter() {
 		}
 		let { username, password } = req.body;
 
-		let result;
+		let userId;
 		try {
-			result = await getPasswordHash(req.db, username);
+			userId = await verifyLogin(req.db, username, password);
 		} catch (error) {
 			console.log(error);
 			return res.status(500).json({ error: "Something went wrong" });
 		}
 
-		if (result === null) {
+		if (!userId) {
 			return res.status(400).json({ error: "Incorrect username or password" });
 		}
 
-		let passwordHash = result.hash;
-		try {
-			if (!(await argon2.verify(passwordHash, password))) {
-				return res
-					.status(400)
-					.json({ error: "Incorrect username or password" });
-			}
-		} catch (error) {
-			console.log(error);
-			return res.status(500).json({ error: "Something went wrong" });
-		}
-
-		const token = await sessions.create(req.db, result.id);
+		const token = await sessions.create(req.db, userId);
 		return res
 			.cookie("token", token, cookieOptions)
 			.status(200)

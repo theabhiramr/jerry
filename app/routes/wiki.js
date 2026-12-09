@@ -1,9 +1,10 @@
-// Server-rendered wiki pages: /:wiki/new now, /:wiki and /:wiki/:slug later.
+// Server-rendered wiki pages. Order matters: fixed paths (/new-wiki,
+// /:wiki/new) must be registered before the :param routes that would match them.
 import express from "express";
 import { render } from "../views/html.js";
 import { newArticlePage } from "../views/pages/article.js";
 import { homePage } from "../views/pages/home.js";
-import { newWikiPage } from "../views/pages/wiki.js";
+import { newWikiPage, wikiPage } from "../views/pages/wiki.js";
 import { loadWiki } from "../middleware/site.js";
 import { requireLoginPage } from "../middleware/session.js";
 import * as sites from "../model/sites.js";
@@ -40,12 +41,13 @@ export function wikiRouter() {
     if (error) return fail(400, error);
 
     try {
+      // createWiki also makes the creator an admin; sites.create alone doesn't
       await req.tx((client) =>
-        sites.create(client, {
+        sites.createWiki(client, {
           slug,
           name,
           description,
-          owner_id: req.user.id,
+          ownerId: req.user.id,
         }),
       );
     } catch (err) {
@@ -56,9 +58,31 @@ export function wikiRouter() {
       throw err;
     }
 
-    // The wiki page (/:wiki) doesn't exist yet, so go straight to writing
-    // the first article. Change to `/${slug}` once it does.
-    res.redirect(303, `/${slug}/new`);
+    res.redirect(303, `/${slug}`);
+  });
+
+  router.get("/:wiki", loadWiki, async (req, res) => {
+    const { rows: articles } = await pages.listBySite(req.db, req.wiki.id);
+
+    // what the visitor may do here decides which buttons the page shows;
+    // the routes behind those buttons check permissions again themselves
+    const membership = req.user
+      ? await sites.userSiteRole(req.db, {
+          siteId: req.wiki.id,
+          userId: req.user.id,
+        })
+      : null;
+
+    render(
+      res,
+      wikiPage({
+        user: req.user,
+        wiki: req.wiki,
+        articles,
+        canPublish: CAN_PUBLISH.has(membership?.role),
+        canEdit: membership?.role === "admin",
+      }),
+    );
   });
 
   router.get("/:wiki/new", loadWiki, (req, res) => {
@@ -134,6 +158,19 @@ export function wikiRouter() {
       303,
       `/${encodeURIComponent(req.wiki.slug)}/new?created=${encodeURIComponent(slug)}`,
     );
+  });
+
+  // Must come after the /:wiki/new routes, or "new" would be read as an
+  // article slug. Work in progress: pages.selectArticleBySlug doesn't exist
+  // yet, and it should render an article view rather than newArticlePage.
+  router.get("/:wiki/:slug", loadWiki, async (req, res) => {
+    const { slug } = req.params;
+    const article = await pages.selectArticleBySlug(req.db, {
+      siteId: req.wiki.id,
+      slug,
+    });
+    if (!article) return res.status(404).send("Article not found.");
+    render(res, newArticlePage({ user: req.user, wiki: req.wiki, article }));
   });
 
   return router;

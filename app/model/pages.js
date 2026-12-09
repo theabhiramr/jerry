@@ -56,13 +56,18 @@ export async function createArticle(
   return { ...page, current_revision_id: revision.id };
 }
 
+/**
+ * Articles in a wiki, newest first. Excludes soft-deleted articles.
+ * @param {import("pg").Pool | import("pg").PoolClient} pool
+ * @param {number} siteId
+ */
 export const listBySite = (pool, siteId) =>
   query(
     pool,
     `
     SELECT id, site_id, title, slug, meta, created_at, updated_at
     FROM pages
-    WHERE site_id = $1
+    WHERE site_id = $1 AND deleted_at IS NULL
     ORDER BY created_at DESC
     `,
     [siteId],

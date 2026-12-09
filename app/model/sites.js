@@ -68,3 +68,14 @@ export const userSiteRole = (pool, { siteId, userId }) =>
     "SELECT role FROM site_members WHERE site_id = $1 AND user_id = $2",
     [siteId, userId],
   );
+
+/**
+ * @param {import("pg").Pool | import("pg").PoolClient} pool
+ * @param {string} slug
+ */
+export const selectSiteBySlug = (pool, slug) =>
+  one(
+    pool,
+    "SELECT id, slug, name, description, created_at FROM sites WHERE slug = $1",
+    [slug],
+  );

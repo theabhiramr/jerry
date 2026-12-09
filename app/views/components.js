@@ -75,6 +75,7 @@ export const button = (label, { type = "submit", variant = "primary" } = {}) =>
  * @param {string} [props.value]
  * @param {string} [props.placeholder]
  * @param {boolean} [props.required]
+ * @param {boolean} [props.readonly] shown and submitted, but not editable
  */
 export const field = ({
   label,
@@ -83,6 +84,7 @@ export const field = ({
   value = "",
   placeholder = "",
   required = false,
+  readonly = false,
 }) => html`
   <label class="field">
     <span class="field-label">${label}</span>
@@ -100,6 +102,7 @@ ${value}</textarea>`
             value="${value}"
             placeholder="${placeholder}"
             ${required && html`required`}
+            ${readonly && html`readonly`}
           />`
     }
   </label>

@@ -2,7 +2,11 @@ import express from "express";
 import { createRequire } from "module";
 import fs from "fs";
 import path from "path";
+import cookieParser from "cookie-parser";
+import { database } from "./middleware/db.js";
+import { session } from "./middleware/session.js";
 import { apiRouter } from "./routes/api.js";
+import { wikiRouter } from "./routes/wiki.js";
 
 const require = createRequire(import.meta.url);
 const publicDir = path.join(import.meta.dirname, "..", "public");
@@ -14,29 +18,37 @@ const dependencies = {
 
 export function createApp({ pool }) {
   const app = express();
-  app.use("/api", apiRouter({ pool }));
 
-  const importMap = { imports: {} };
-  for (const [name, file] of Object.entries(dependencies)) {
-    const dir = path.dirname(require.resolve(name));
-    if (!fs.existsSync(path.join(dir, file))) {
-      throw new Error(`vendor ${name}: ${file} not found in ${dir}`);
-    }
-    app.use(`/vendor/${name}`, express.static(dir));
-    importMap.imports[name] = `/vendor/${name}/${file}`;
-  }
-  const importMapTag = `<script type="importmap">${JSON.stringify(importMap)}</script>`;
-
+  // const importMap = { imports: {} };
+  // for (const [name, file] of Object.entries(dependencies)) {
+  //   const dir = path.dirname(require.resolve(name));
+  //   if (!fs.existsSync(path.join(dir, file))) {
+  //     throw new Error(`vendor ${name}: ${file} not found in ${dir}`);
+  //   }
+  //   app.use(`/vendor/${name}`, express.static(dir));
+  //   importMap.imports[name] = `/vendor/${name}/${file}`;
+  // }
+  // const importMapTag = `<script type="importmap">${JSON.stringify(importMap)}</script>`;
+  //
+  // static files come first so they skip the DB and session lookup
   app.use(express.static(publicDir, { index: false, extensions: ["html"] }));
 
-  app.get("/{*splat}", async (req, res, next) => {
-    if (path.extname(req.path)) return next();
-    const html = await fs.promises.readFile(
-      path.join(publicDir, "index.html"),
-      "utf8",
-    );
-    res.type("html").send(html.replace("<!-- importmap -->", importMapTag));
-  });
+  // shared by the JSON API and server-rendered pages
+  app.use(cookieParser());
+  app.use(database(pool));
+  app.use(session);
+
+  app.use("/api", apiRouter());
+  app.use(express.urlencoded({ extended: false }), wikiRouter());
+
+  // app.get("/{*splat}", async (req, res, next) => {
+  //   if (path.extname(req.path)) return next();
+  //   const html = await fs.promises.readFile(
+  //     path.join(publicDir, "index.html"),
+  //     "utf8",
+  //   );
+  //   res.type("html").send(html.replace("<!-- importmap -->", importMapTag));
+  // });
 
   return app;
 }

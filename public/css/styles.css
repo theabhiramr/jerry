@@ -245,3 +245,17 @@ body {
   background: #fee2e2;
   color: #991b1b;
 }
+
+.card h1 {
+  margin-top: 0;
+  color: #222;
+}
+
+.subtitle {
+  color: #666;
+}
+
+.field input[readonly] {
+  background: #f3f4f6;
+  color: #555;
+}

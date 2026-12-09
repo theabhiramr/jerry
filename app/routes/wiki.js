@@ -1,0 +1,106 @@
+// Server-rendered wiki pages: /:wiki/new now, /:wiki and /:wiki/:slug later.
+import express from "express";
+import { render } from "../views/html.js";
+import { newArticlePage } from "../views/pages/article.js";
+import { loadWiki } from "../middleware/site.js";
+import * as sites from "../model/sites.js";
+import * as pages from "../model/pages.js";
+
+// Article slugs that would collide with wiki routes.
+const RESERVED_SLUGS = new Set(["new"]);
+
+/**
+ * "My First Article!" -> "my-first-article"
+ * @param {string} title
+ */
+const slugify = (title) =>
+  title
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "") // strip accents
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80);
+
+const CAN_PUBLISH = new Set(["admin", "editor"]);
+
+export function wikiRouter() {
+  const router = express.Router();
+
+  router.get("/:wiki/new", loadWiki, (req, res) => {
+    render(
+      res,
+      newArticlePage({
+        user: req.user,
+        wiki: req.wiki,
+        error: req.user ? null : "Log in to publish an article.",
+        success: req.query.created
+          ? "Your article was successfully created!"
+          : null,
+      }),
+    );
+  });
+
+  router.post("/:wiki/new", loadWiki, async (req, res) => {
+    const values = {
+      title: String(req.body.title ?? "").trim(),
+      content: String(req.body.content ?? "").trim(),
+      topic: String(req.body.topic ?? "").trim(),
+    };
+    const fail = (status, error) =>
+      render(
+        res,
+        newArticlePage({ user: req.user, wiki: req.wiki, values, error }),
+        status,
+      );
+
+    if (!req.user) {
+      return fail(401, "You need to be logged in to publish an article.");
+    }
+
+    const membership = await sites.userSiteRole(req.db, {
+      siteId: req.wiki.id,
+      userId: req.user.id,
+    });
+    if (!CAN_PUBLISH.has(membership?.role)) {
+      return fail(403, "You don't have permission to publish in this wiki.");
+    }
+
+    if (!values.title || !values.content || !values.topic) {
+      return fail(400, "Please fill in all fields.");
+    }
+
+    const slug = slugify(values.title);
+    if (!slug || RESERVED_SLUGS.has(slug)) {
+      return fail(400, "Please choose a different title.");
+    }
+
+    try {
+      await req.tx((client) =>
+        pages.createArticle(client, {
+          siteId: req.wiki.id,
+          title: values.title,
+          slug,
+          content: values.content,
+          authorId: req.user.id,
+          meta: { topic: values.topic },
+        }),
+      );
+    } catch (err) {
+      if (err.code === "23505") {
+        // unique (site_id, slug) violated
+        return fail(409, "An article with that title already exists here.");
+      }
+      throw err;
+    }
+
+    // Redirect after POST so refreshing doesn't resubmit. Goes back to the
+    // form for now; switch to /:wiki/:slug once the article page exists.
+    res.redirect(
+      303,
+      `/${encodeURIComponent(req.wiki.slug)}/new?created=${encodeURIComponent(slug)}`,
+    );
+  });
+
+  return router;
+}

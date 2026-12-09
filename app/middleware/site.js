@@ -1,5 +1,7 @@
 // I am thinking of a middleware here incase we decide we want to support subdomain based pathing
 import * as sites from "../model/sites.js";
+import { html, render } from "../views/html.js";
+import { layout } from "../views/components.js";
 
 /**
  * @type {import("express").RequestHandler}
@@ -11,4 +13,29 @@ export const site = async (req, _res, next) => {
   req.site = siteId ? await sites.selectSiteById(req.db, siteId) : null;
   next();
   return;
+};
+
+/**
+ * For page routes with a :wiki param: loads the wiki into req.wiki,
+ * or renders a 404 page if there is no wiki with that slug.
+ * @type {import("express").RequestHandler}
+ */
+export const loadWiki = async (req, res, next) => {
+  req.wiki = await sites.selectSiteBySlug(req.db, req.params.wiki);
+  if (!req.wiki) {
+    render(
+      res,
+      layout({
+        title: "Not found",
+        user: req.user,
+        body: html`<div class="card">
+          <h1>Wiki not found</h1>
+          <p class="subtitle">There is no wiki called “${req.params.wiki}”.</p>
+        </div>`,
+      }),
+      404,
+    );
+    return;
+  }
+  next();
 };

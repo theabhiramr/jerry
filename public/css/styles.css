@@ -84,3 +84,164 @@ h6 {
   font-family: "Chakra Petch", sans-serif;
   font-weight: 700;
 }
+
+/* ---- Layout ---- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f3f4f6;
+  color: #222;
+}
+
+.container {
+  max-width: 760px;
+  margin: 40px auto;
+  padding: 0 20px;
+}
+
+/* ---- Navbar (from js/components/navbar/navbar.css) ---- */
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #333;
+  padding: 10px 20px;
+}
+
+.navbar-logo {
+  font-family: "Silkscreen", monospace;
+  color: #fff;
+  text-decoration: none;
+  font-size: 2.4rem;
+}
+
+.navbar-right {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.navbar-user {
+  color: #ccc;
+}
+
+.navbar-form {
+  display: inline;
+  margin: 0;
+}
+
+.navbar-link {
+  font: inherit;
+  font-family: "Chakra Petch", sans-serif;
+  color: #fff;
+  text-decoration: none;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.navbar-link:hover {
+  text-decoration: underline;
+}
+
+/* ---- Card ---- */
+
+.card {
+  background: #fff;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+/* ---- Forms (from post.html) ---- */
+
+.field {
+  display: block;
+  margin-top: 20px;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: bold;
+  color: #333;
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 15px;
+  font-family: inherit;
+}
+
+.field textarea {
+  min-height: 180px;
+  resize: vertical;
+}
+
+.field input:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: #4f46e5;
+}
+
+/* ---- Buttons ---- */
+
+.btn {
+  margin-top: 25px;
+  padding: 13px 20px;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.btn-primary {
+  width: 100%;
+  background: #4f46e5;
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: #3730a3;
+}
+
+.btn-secondary {
+  background: #e5e7eb;
+  color: #222;
+}
+
+.btn:disabled {
+  background: #999;
+  cursor: not-allowed;
+}
+
+/* ---- Alerts ---- */
+
+.alert {
+  margin-top: 20px;
+  padding: 12px;
+  border-radius: 6px;
+}
+
+.alert-success {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.alert-error {
+  background: #fee2e2;
+  color: #991b1b;
+}

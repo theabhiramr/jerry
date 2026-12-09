@@ -1,0 +1,116 @@
+// Reusable server-rendered UI pieces. Each component is a function that takes
+// props and returns SafeHtml from `html`, so they can be nested freely:
+//   layout({ title, user, body: html`${field({ label: "Title", name: "title" })}` })
+
+import { html } from "./html.js";
+
+/**
+ * @typedef {{ id: number, username: string }} User
+ */
+
+/**
+ * Full page shell: <head>, shared styles, navbar and main content.
+ * @param {object} props
+ * @param {string} props.title
+ * @param {User | null | undefined} props.user
+ * @param {import("./html.js").SafeHtml} props.body
+ */
+export const layout = ({ title, user, body }) =>
+  html`<!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>${title} · Jerry</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=Silkscreen:wght@400;700&display=swap"
+          rel="stylesheet"
+        />
+        <link rel="stylesheet" href="/css/styles.css" />
+      </head>
+      <body>
+        ${navbar(user)}
+        <main class="container">${body}</main>
+      </body>
+    </html>`;
+
+/**
+ * Top bar. Shows the logged-in user and a logout button, or login/register links.
+ * @param {User | null | undefined} user
+ */
+export const navbar = (user) => html`
+  <nav class="navbar">
+    <a href="/" class="navbar-logo">Jerry</a>
+    <div class="navbar-right">
+      ${
+        user
+          ? html`<span class="navbar-user">${user.username}</span>
+              <form method="post" action="/logout" class="navbar-form">
+                <button type="submit" class="navbar-link">Log out</button>
+              </form>`
+          : html`<a href="/login" class="navbar-link">Log in</a>
+              <a href="/register" class="navbar-link">Register</a>`
+      }
+    </div>
+  </nav>
+`;
+
+/**
+ * @param {string} label
+ * @param {object} [props]
+ * @param {"submit" | "button" | "reset"} [props.type]
+ * @param {"primary" | "secondary"} [props.variant]
+ */
+export const button = (label, { type = "submit", variant = "primary" } = {}) =>
+  html`<button type="${type}" class="btn btn-${variant}">${label}</button>`;
+
+/**
+ * Labelled input or textarea. Pass `value` to refill a form after an error.
+ * @param {object} props
+ * @param {string} props.label
+ * @param {string} props.name
+ * @param {string} [props.type] input type, or "textarea"
+ * @param {string} [props.value]
+ * @param {string} [props.placeholder]
+ * @param {boolean} [props.required]
+ */
+export const field = ({
+  label,
+  name,
+  type = "text",
+  value = "",
+  placeholder = "",
+  required = false,
+}) => html`
+  <label class="field">
+    <span class="field-label">${label}</span>
+    ${
+      type === "textarea"
+        ? html`<textarea
+            name="${name}"
+            placeholder="${placeholder}"
+            ${required && html`required`}
+          >
+${value}</textarea>`
+        : html`<input
+            type="${type}"
+            name="${name}"
+            value="${value}"
+            placeholder="${placeholder}"
+            ${required && html`required`}
+          />`
+    }
+  </label>
+`;
+
+/**
+ * Error or success banner. Renders nothing when there is no message.
+ * @param {string | null | undefined} message
+ * @param {"error" | "success"} [kind]
+ */
+export const alert = (message, kind = "error") =>
+  message
+    ? html`<p class="alert alert-${kind}" role="alert">${message}</p>`
+    : null;

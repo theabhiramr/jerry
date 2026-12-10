@@ -128,6 +128,24 @@ ${value}</textarea>`
   </label>
 `;
 
+function dropdown(label, name, options, selectedValue, required = false) {
+  return html`
+    <label for="${name}">${label}</label>
+    <select name="${name}" id="${name}" ${required ? "required" : ""}>
+      ${options.map(
+        (option) => html`
+          <option
+            value="${option.value}"
+            ?selected=${option.value === selectedValue}
+          >
+            ${option.label}
+          </option>
+        `,
+      )}
+    </select>
+  `;
+}
+
 /**
  * Error or success banner. Renders nothing when there is no message.
  * @param {string | null | undefined} message

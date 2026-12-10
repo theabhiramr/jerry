@@ -8,6 +8,8 @@ export interface User {
   created_at: Date;
 }
 
+export type UserView = Pick<User, "id", "username", "email">;
+
 export interface Site {
   id: number;
   slug: string;
@@ -47,4 +49,12 @@ export interface Article extends ArticleSummary {
   author: string | null;
   /** when the current revision was written, i.e. last edited */
   revised_at: Date;
+}
+
+export interface AuthorPages {
+  author_id: number;
+  site_slug: string;
+  post_slug: string;
+  title: string;
+  site_name: string;
 }

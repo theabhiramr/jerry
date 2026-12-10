@@ -128,7 +128,13 @@ ${value}</textarea>`
   </label>
 `;
 
-function dropdown(label, name, options, selectedValue, required = false) {
+export const dropdown = (
+  label,
+  name,
+  options,
+  selectedValue,
+  required = false,
+) => {
   return html`
     <label for="${name}">${label}</label>
     <select name="${name}" id="${name}" ${required ? "required" : ""}>
@@ -144,7 +150,7 @@ function dropdown(label, name, options, selectedValue, required = false) {
       )}
     </select>
   `;
-}
+};
 
 /**
  * Error or success banner. Renders nothing when there is no message.

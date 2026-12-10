@@ -25,6 +25,17 @@ export const newArticlePage = ({
     body: html`
       <div class="card">
         <h1>Create an Article</h1>
+        <select name="flairs" id="flairs" multiple> Topics
+          <option value="Location">Location</option>
+          <option value="Weapon">Weapon</option>
+          <option value="Race">Race</option>
+          <option value="Government">Government</option>
+          <option value="Faction">Faction</option>
+          <option value="Item">Item</option>
+          <option value="Monster">Monster</option>
+          <option value="Spell">Spell</option>
+          <option value="Other">Other</option>
+        </select>
         <p class="subtitle">Share your thoughts with the community.</p>
 
         <form method="post" action="/${wiki.slug}/new" id="articleForm">
@@ -157,6 +168,16 @@ export const editArticlePage = ({ user, wiki, article, error = null }) =>
       <div class="card">
         <h1>Edit Article</h1>
         <p class="subtitle">Make changes to your article.</p>
+        <select name="flairs" id="flairs" multiple> Change topic
+          <option value="Location">Location</option>
+          <option value="Weapon">Weapon</option>
+          <option value="Race">Race</option>
+          <option value="Government">Government</option>
+          <option value="Item">Item</option>
+          <option value="Monster">Monster</option>
+          <option value="Spell">Spell</option>
+          <option value="Other">Other</option>
+        </select>
 
         <form
           method="post"

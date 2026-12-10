@@ -15,7 +15,7 @@ export function profileRouter() {
     // render
     //
     const userPages = await users.getUserPages(req.db, req.user.id);
-    /** @type {Object.<string, { slug: string, name: string, description: string, articles: {slug: string, name: string}[] }>} */
+    /** @type {Object.<string, { slug: string, name: string, description: string, articles: {slug: string, title: string}[] }>} */
     const wikis = {};
     for (const page of userPages.rows) {
       wikis[page.site_slug] ??= {
@@ -27,7 +27,7 @@ export function profileRouter() {
 
       wikis[page.site_slug].articles.push({
         slug: page.post_slug,
-        name: page.title,
+        title: page.title,
       });
     }
 

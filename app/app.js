@@ -8,6 +8,7 @@ import { session } from "./middleware/session.js";
 import { apiRouter } from "./routes/api.js";
 import { wikiRouter } from "./routes/wiki.js";
 import { accountRouter } from "./routes/account.js";
+import { profileRouter } from "./routes/profile.js";
 
 // const require = createRequire(import.meta.url);
 const publicDir = path.join(import.meta.dirname, "..", "public");
@@ -44,7 +45,8 @@ export function createApp({ pool }) {
   // accountRouter must come before wikiRouter so /login isn't read as a wiki.
   app.use(express.urlencoded({ extended: false }));
   app.use(accountRouter());
-  app.use(wikiRouter());
+  app.use("/profile", profileRouter());
+  app.use("/", wikiRouter());
 
   // app.get("/{*splat}", async (req, res, next) => {
   //   if (path.extname(req.path)) return next();

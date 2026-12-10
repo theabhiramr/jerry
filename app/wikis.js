@@ -18,6 +18,7 @@ export const RESERVED_WIKI_SLUGS = new Set([
   "css",
   "js",
   "fonts",
+  "profile",
 ]);
 
 /** Article slugs that would collide with /:wiki/<word> routes. */

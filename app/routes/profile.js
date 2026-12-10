@@ -48,4 +48,6 @@ export function profileRouter() {
   });
 
   router.delete("/", async (req, res) => {});
+
+  return router;
 }

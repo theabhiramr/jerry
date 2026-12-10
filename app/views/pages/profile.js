@@ -1,12 +1,46 @@
 import { html } from "../html.js";
 import { layout, field, button, alert } from "../components.js";
 
+const renderWikis = (wikis) => {
+  if (wikis.length === 0) {
+    return html`<p class="subtitle">No wikis yet.</p>`;
+  }
+
+  return html`<ul class="wiki-list">
+    ${wikis.map(
+      (wiki) =>
+        html`<li>
+          <a href="/${wiki.slug}" class="wiki-link"
+            ><strong>${wiki.name}</strong></a
+          >
+          ${
+            wiki.description &&
+            html`<span class="subtitle">— ${wiki.description}</span>`
+          }
+          ${
+            wiki.articles.length > 0 && renderArticles(wiki.articles, wiki.slug)
+          }
+        </li>`,
+    )}
+  </ul>`;
+};
+
+const renderArticles = (articles, wikiSlug) => {
+  return html`<ul class="article-list">
+    ${articles.map(
+      (article) =>
+        html`<li>
+          <a href="/${wikiSlug}/${article.slug}">${article.title}</a>
+        </li>`,
+    )}
+  </ul>`;
+};
 /**
  * View public profile page.
  * @param {object} props
  * @param {import("../../model/index.d.ts").User | null | undefined} props.user
  * @param {import("../../model/index.d.ts").User} props.profileUser
- * @param {{ slug: string, name: string, description: string, articles: string[] }[] }props.wikis
+ * @param {{ slug: string, name: string, description: string, articles: {slug: string, name: string}[] }[] } props.wikis
  */
 export const profilePage = ({ user, profileUser, wikis }) =>
   layout({
@@ -16,39 +50,14 @@ export const profilePage = ({ user, profileUser, wikis }) =>
       <div class="card">
         <h1>Profile of ${profileUser.username}</h1>
         <p class="subtitle">Email: ${profileUser.email}</p>
-        <p class="subtitle">Joined: ${new Date(
-          profileUser.created_at,
-        ).toLocaleDateString()}</p>
+        <p class="subtitle">
+          Joined: ${new Date(profileUser.created_at).toLocaleDateString()}
+        </p>
         <h2>Wikis</h2>
         ${
           wikis.length === 0
             ? html`<p class="subtitle">No wikis yet.</p>`
-            : html`<ul class="wiki-list">
-                ${wikis.map(
-                  (wiki) =>
-                    html`<li>
-                      <a href="/${wiki.slug}" class="wiki-link"
-                        ><strong>${wiki.name}</strong></a
-                      >
-                      ${
-                        wiki.description &&
-                        html`<span class="subtitle">
-                          — ${wiki.description}</span
-                        >`
-                      }
-                    </li>`,
-                    ${wiki.articles.length > 0 && html`<ul class="article-list">
-                      ${wiki.articles.map(
-                        (article) =>
-                          html`<li>
-                            <a href="/${wiki.slug}/${article.slug}"
-                              >${article.title}</a
-                            >
-                          </li>`,
-                      )}
-                    </ul>`
-                )}
-              </ul>`
+            : renderWikis(wikis)
         }
       </div>
     `,

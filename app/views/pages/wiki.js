@@ -85,11 +85,11 @@ export const wikiPage = ({
     body: html`
       <header class="page-header">
         <h1>${wiki.name}</h1>
-        ${wiki.description && html`<p class="subtitle">${wiki.description}</p>`}
         <p class="subtitle">
           Last updated by ${wiki.last_updated_by} on
           ${new Date(wiki.last_updated_at).toLocaleDateString()}
         </p>
+        ${wiki.description && html`<p class="subtitle">${wiki.description}</p>`}
         ${
           canEdit &&
           button("Edit Wiki", {

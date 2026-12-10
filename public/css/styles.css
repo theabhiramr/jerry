@@ -273,6 +273,9 @@ body {
 
 .wiki-list li {
   padding: 12px 0;
+}
+
+.wiki-list li:not(:last-child) {
   border-bottom: 1px solid #eee;
 }
 
@@ -315,6 +318,9 @@ a.btn {
 
 .article-list li {
   padding: 10px 0;
+}
+
+.article-list li:not(:last-child) {
   border-bottom: 1px solid #eee;
 }
 

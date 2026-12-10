@@ -8,7 +8,7 @@ import { layout, field, button, alert } from "../components.js";
  * @param {import("../../model/index.d.ts").User} props.profileUser
  * @param {{ slug: string, name: string, description: string, articles: string[] }[] }props.wikis
  */
-export const viewProfilePage = ({ user, profileUser, wikis }) =>
+export const profilePage = ({ user, profileUser, wikis }) =>
   layout({
     title: `Profile of ${profileUser.username}`,
     user,

@@ -7,7 +7,7 @@ import { renderMarkdown } from "../../markdown.js";
  * @param {object} props
  * @param {import("../../model/index.d.ts").User | null | undefined} props.user
  * @param {{ slug: string, name: string }} props.wiki
- * @param {{ title?: string, content?: string, topics?: [String] }} [props.values]
+ * @param {{ title?: string, content?: string, topics?: string[] }} [props.values]
  *   refills the form after an error
  * @param {string | null} [props.error]
  * @param {string | null} [props.success]

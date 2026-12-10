@@ -3,7 +3,7 @@ import { one, query } from "../db/index.js";
 
 /**
  * @param {import("pg").Pool | import("pg").PoolClient} pool
- * @param {string} userId
+ * @param {string | number} userId
  * TODO: insert hash of token instead of actual token
  */
 export async function create(pool, userId) {

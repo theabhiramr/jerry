@@ -4,7 +4,7 @@ import { layout, button } from "../components.js";
 /**
  * Home page: lists every wiki.
  * @param {object} props
- * @param {import("../components.js").User | null | undefined} props.user
+ * @param {import("../../model/index.d.ts").User | null | undefined} props.user
  * @param {{ slug: string, name: string, description: string }[]} props.wikis
  */
 export const homePage = ({ user, wikis }) =>

@@ -5,7 +5,7 @@
 import { html } from "./html.js";
 
 /**
- * @typedef {{ id: number, username: string }} User
+ * @import { User } from "../model/index.d.ts"
  */
 
 /**

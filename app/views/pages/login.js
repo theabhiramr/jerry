@@ -4,7 +4,7 @@ import { layout, field, button, alert } from "../components.js";
 /**
  * Login page.
  * @param {object} props
- * @param {import("../components.js").User | null | undefined} props.user
+ * @param {import("../../model/index.d.ts").User | null | undefined} props.user
  * @param {string | null} [props.error]
  */
 export const loginPage = ({ user, error = null }) =>

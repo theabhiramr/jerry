@@ -5,7 +5,7 @@ import { renderMarkdown } from "../../markdown.js";
 /**
  * "Create an article" form (converted from public/post.html).
  * @param {object} props
- * @param {import("../components.js").User | null | undefined} props.user
+ * @param {import("../../model/index.d.ts").User | null | undefined} props.user
  * @param {{ slug: string, name: string }} props.wiki
  * @param {{ title?: string, content?: string, topics?: [String] }} [props.values]
  *   refills the form after an error
@@ -85,7 +85,7 @@ const formatTime = (date) =>
 /**
  * Article page (GET /:wiki/:slug).
  * @param {object} props
- * @param {import("../components.js").User | null | undefined} props.user
+ * @param {import("../../model/index.d.ts").User | null | undefined} props.user
  * @param {{ slug: string, name: string }} props.wiki
  * @param {import("../../model/index.d.ts").Article} props.article
  *   from pages.findBySlug (req.article)
@@ -142,7 +142,7 @@ export const articlePage = ({ user, wiki, article, canEdit = false }) =>
 /**
  * Edit-article form (GET/POST /:wiki/:slug/edit).
  * @param {object} props
- * @param {import("../components.js").User | null | undefined} props.user
+ * @param {import("../../model/index.d.ts").User | null | undefined} props.user
  * @param {{ slug: string, name: string }} props.wiki
  * @param {Pick<import("../../model/index.d.ts").Article, "slug" | "title" | "content" | "meta">} props.article
  *   req.article, or after a failed save the submitted values, e.g.

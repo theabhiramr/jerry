@@ -5,7 +5,7 @@ import { SLUG_PATTERN } from "../../wikis.js";
 /**
  * Wiki creation page (GET/POST /new-wiki).
  * @param {object} props
- * @param {import("../components.js").User | null | undefined} props.user
+ * @param {import("../../model/index.d.ts").User | null | undefined} props.user
  * @param {{ name?: string, slug?: string, description?: string }} [props.values]
  *   refills the form after an error
  * @param {string | null} [props.error]
@@ -63,7 +63,7 @@ export const newWikiPage = ({ user, values = {}, error = null }) =>
 /**
  * A wiki's home page (GET /:wiki): its details and list of articles.
  * @param {object} props
- * @param {import("../components.js").User | null | undefined} props.user
+ * @param {import("../../model/index.d.ts").User | null | undefined} props.user
  * @param {{ slug: string, name: string, description: string }} props.wiki
  * @param {import("../../model/index.d.ts").ArticleSummary[]} props.articles
  *   from pages.listBySite

@@ -113,7 +113,7 @@ export function wikiRouter() {
     const values = {
       title: String(req.body.title ?? "").trim(),
       content: String(req.body.content ?? "").trim(),
-      topics: req.body.topics.map((String).map((s) => s.trim()).filter(Boolean),  
+      topics: req.body.topics.map(String).map((s) => s.trim()).filter(Boolean),
     };
       const fail = (status, error) =>
       render(

@@ -40,7 +40,7 @@ const renderArticles = (articles, wikiSlug) => {
  * @param {object} props
  * @param {import("../../model/index.d.ts").UserView | null | undefined} props.user
  * @param {import("../../model/index.d.ts").UserView} props.profileUser
- * @param {{ slug: string, name: string, description: string, articles: {slug: string, name: string}[] }[] } props.wikis
+ * @param {{ slug: string, name: string, description: string, articles: {slug: string, title: string}[] }[] } props.wikis
  */
 export const profilePage = ({ user, profileUser, wikis }) =>
   layout({

@@ -14,6 +14,21 @@ export const create = (pool, { slug, name, description, owner_id }) =>
     [slug, name, description ?? "", owner_id], // column is NOT NULL DEFAULT ''
   );
 
+/*
+ * @param {import("pg").Pool | import("pg").PoolClient} pool
+ */
+export const update = (pool, { siteId, name, description }) =>
+  one(
+    pool,
+    `
+    UPDATE sites
+    SET name = $2, description = $3
+    WHERE id = $1
+    RETURNING id, slug, name, description, owner_id, created_at
+    `,
+    [siteId, name, description ?? ""], // column is NOT NULL DEFAULT ''
+  );
+
 /**
  * @param {import("pg").Pool | import("pg").PoolClient} pool
  */

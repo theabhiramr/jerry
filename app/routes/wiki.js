@@ -8,7 +8,7 @@ import {
   editArticlePage,
 } from "../views/pages/article.js";
 import { homePage } from "../views/pages/home.js";
-import { newWikiPage, wikiPage } from "../views/pages/wiki.js";
+import { newWikiPage, wikiPage, editWikiPage } from "../views/pages/wiki.js";
 import { loadWiki, loadArticle } from "../middleware/site.js";
 import { requireLoginPage } from "../middleware/session.js";
 import * as sites from "../model/sites.js";
@@ -166,6 +166,79 @@ export function wikiRouter() {
     res.redirect(303, `/${wiki.slug}/${slug}`);
   });
 
+  router.get("/:wiki/edit", requireLoginPage, loadWiki, async (req, res) => {
+    const { wiki } = req;
+    if (!wiki) throw new Error("loadWiki didn't run");
+
+    const membership = await sites.userSiteRole(req.db, {
+      siteId: wiki.id,
+      userId: req.user.id,
+    });
+    if (membership?.role !== "admin") {
+      return render(
+        res,
+        wikiPage({
+          user: req.user,
+          wiki,
+          articles: [],
+          canPublish: false,
+          canEdit: false,
+          error: "You don't have permission to edit this wiki.",
+        }),
+        403,
+      );
+    }
+
+    render(res, editWikiPage({ user: req.user, wiki }));
+  });
+
+  router.post("/:wiki/edit", requireLoginPage, loadWiki, async (req, res) => {
+    const { wiki } = req;
+    if (!wiki) throw new Error("loadWiki didn't run");
+
+    const membership = await sites.userSiteRole(req.db, {
+      siteId: wiki.id,
+      userId: req.user.id,
+    });
+    if (membership?.role !== "admin") {
+      return render(
+        res,
+        wikiPage({
+          user: req.user,
+          wiki,
+          articles: [],
+          canPublish: false,
+          canEdit: false,
+          error: "You don't have permission to edit this wiki.",
+        }),
+        403,
+      );
+    }
+
+    const name = String(req.body.name ?? "").trim();
+    const slug = String(req.body.slug ?? "").trim() || slugify(name);
+    const description = String(req.body.description ?? "").trim();
+    const values = { name, slug, description };
+    const error = validateWiki(values);
+    if (error) {
+      return render(
+        res,
+        editWikiPage({ user: req.user, wiki: { ...wiki, ...values }, error }),
+        400,
+      );
+    }
+
+    await req.tx((client) =>
+      sites.update(client, {
+        siteId: wiki.id,
+        name,
+        description,
+      }),
+    );
+
+    res.redirect(303, `/${wiki.slug}`);
+  });
+
   // Must come after the /:wiki/new routes, or "new" would be read as an
   // article slug.
   router.get("/:wiki/:slug", loadWiki, loadArticle, async (req, res) => {
@@ -279,6 +352,36 @@ export function wikiRouter() {
       );
 
       res.redirect(303, `/${wiki.slug}/${article.slug}`);
+    },
+  );
+
+  router.post(
+    "/:wiki/:slug/delete",
+    requireLoginPage,
+    loadWiki,
+    loadArticle,
+    async (req, res) => {
+      const { wiki, article } = req;
+      if (!wiki || !article) throw new Error("loadWiki/loadArticle didn't run");
+
+      if (!(await canEditArticle(req))) {
+        return render(
+          res,
+          editArticlePage({
+            user: req.user,
+            wiki,
+            article,
+            error: "You don't have permission to delete articles in this wiki.",
+          }),
+          403,
+        );
+      }
+
+      await req.tx((client) =>
+        pages.deleteArticle(client, { pageId: article.id }),
+      );
+
+      res.redirect(303, `/${wiki.slug}`);
     },
   );
 

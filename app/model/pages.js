@@ -115,6 +115,23 @@ export const listBySite = (pool, siteId) =>
   );
 
 /**
+ * Soft-deletes an article. Call inside a transaction (req.tx).
+ * @param {import("pg").PoolClient} client
+ * @param {{ pageId: number }} params
+ */
+export const deleteArticle = (client, { pageId }) =>
+  one(
+    client,
+    `
+    UPDATE pages
+       SET deleted_at = now()
+     WHERE id = $1
+     RETURNING id, site_id, title, slug, meta, created_at, updated_at, deleted_at
+    `,
+    [pageId],
+  );
+
+/**
  * One non-deleted article in a wiki, or undefined if there isn't one.
  * Keep the SELECT in sync with Article in ./index.d.ts.
  * @param {import("pg").Pool | import("pg").PoolClient} pool

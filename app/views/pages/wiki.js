@@ -134,3 +134,46 @@ export const wikiPage = ({
       }
     `,
   });
+
+const editWikiPage = ({ user, wiki, values = {}, error = null }) =>
+  layout({
+    title: `Edit Wiki · ${wiki.name}`,
+    user,
+    body: html`
+      <div class="card">
+        <h1>Edit Wiki</h1>
+        <p class="subtitle">Make changes to your wiki.</p>
+
+        ${alert(error)}
+
+        <form method="post" action="/${wiki.slug}/edit" id="wikiForm">
+          ${field({
+            label: "Wiki Name",
+            name: "name",
+            value: values.name ?? wiki.name,
+            placeholder: "Enter your wiki name",
+            required: true,
+          })}
+          ${field({
+            label: "Wiki Slug",
+            name: "slug",
+            value: wiki.slug,
+            readonly: true,
+            hint: html`Your wiki is at
+              <strong>jerry.techserv.org/${wiki.slug}</strong>. The URL can't be
+              changed after the wiki is created.`,
+          })}
+          ${field({
+            label: "Wiki Description",
+            name: "description",
+            type: "textarea",
+            value: values.description ?? wiki.description,
+            placeholder: "Enter a brief description of your wiki (optional)",
+          })}
+          ${button("Save Changes")}
+        </form>
+      </div>
+    `,
+  });
+
+export { editWikiPage };

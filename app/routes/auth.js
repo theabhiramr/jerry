@@ -1,9 +1,9 @@
 import express from "express";
-import argon2 from "argon2";
 import crypto from "crypto";
 import { create, findByUsername } from "../model/users.js";
 import * as sessions from "../model/sessions.js";
 import * as sites from "../model/sites.js";
+import * as auth from "../auth.js";
 import { requireUser } from "../middleware/session.js";
 import { cookieOptions, verifyLogin } from "../auth.js";
 
@@ -53,7 +53,7 @@ export function authRouter() {
 
 		let passwordHash;
 		try {
-			passwordHash = await argon2.hash(password);
+			passwordHash = await auth.hashPassword(password);
 		} catch (error) {
 			console.log(error);
 			return res.status(500).json({ error: "Something went wrong" });

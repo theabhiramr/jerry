@@ -8,7 +8,7 @@ export interface User {
   created_at: Date;
 }
 
-export type UserView = Pick<User, "id", "username", "email">;
+export type UserView = Pick<User, "id" | "username" | "email" | "created_at">;
 
 export interface Site {
   id: number;

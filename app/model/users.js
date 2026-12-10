@@ -46,3 +46,24 @@ export const findByUsername = (pool, username) =>
  */
 export const getPasswordHash = (pool, username) =>
   one(pool, `SELECT id, hash FROM users WHERE username = $1`, [username]);
+
+/**
+ * @param {pg.Pool | pg.PoolClient } pool
+ * @param {string | number} userId
+ * @returns {Promise<pg.QueryResult<import("./index.d.ts").AuthorPages>>}
+ */
+export const getUserPages = (pool, userId) =>
+  query(
+    pool,
+    `
+    WITH author_pages AS (SELECT author_id, page_id
+                          FROM revisions
+                          WHERE author_id = $1
+                          GROUP BY page_id, author_id)
+    SELECT ap.author_id, s.slug AS site_slug, p.slug AS post_slug, p.title, s.name AS site_name
+    FROM author_pages ap
+            JOIN pages p ON p.id = ap.page_id
+            JOIN sites s on p.site_id = s.id
+    `,
+    [userId],
+  );

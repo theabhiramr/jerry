@@ -46,7 +46,9 @@ export const navbar = (user) => html`
     <div class="navbar-right">
       ${
         user
-          ? html`<a href="/profile" <span class="navbar-user">${user.username}</span>
+          ? html`<a href="/profile"
+                ><span class="navbar-user">${user.username}</span></a
+              >
               <form method="post" action="/logout" class="navbar-form">
                 <button type="submit" class="navbar-link">Log out</button>
               </form>`

@@ -7,15 +7,31 @@ import { renderMarkdown } from "../../markdown.js";
  * @param {object} props
  * @param {import("../../model/index.d.ts").User | null | undefined} props.user
  * @param {{ slug: string, name: string }} props.wiki
- * @param {{ title?: string, content?: string, topics?: string[] }} [props.values]
+ * @param {{ title?: string, content?: string, topic?: string }} [props.values]
  *   refills the form after an error
  * @param {string | null} [props.error]
  * @param {string | null} [props.success]
  */
+
+function dropdown(label, name, options, selectedValue, required = false) {
+  return html`
+    <label for="${name}">${label}</label>
+    <select name="${name}" id="${name}" ${required ? "required" : ""}>
+      ${options.map(
+        (option) => html`
+          <option value="${option.value}" ?selected=${option.value === selectedValue}>
+            ${option.label}
+          </option>
+        `,
+      )}
+    </select>
+  `;
+}
+
 export const newArticlePage = ({
   user,
   wiki,
-  values = {},
+  values = {title: "", content: "", topic: "" },
   error = null,
   success = null,
 }) =>
@@ -54,11 +70,22 @@ export const newArticlePage = ({
             placeholder: "Write your article here...",
             required: true,
           })}
-          ${field({
+          ${dropdown({
             label: "Topic",
-            name: "topics",
-            value: values.topics.split(",") || [],
-            placeholder: "Enter topics",
+            name: "topic",
+            options: [
+              { value: "", label: "Select a topic" },
+              { value: "Location", label: "Location" },
+              { value: "Weapon", label: "Weapon" },
+              { value: "Race", label: "Race" },
+              { value: "Government", label: "Government" },
+              { value: "Faction", label: "Faction" },
+              { value: "Item", label: "Item" },
+              { value: "Monster", label: "Monster" },
+              { value: "Spell", label: "Spell" },
+              { value: "Other", label: "Other" },
+            ],
+            selectedValue: values.topic || "",
             required: true,
           })}
           ${field({

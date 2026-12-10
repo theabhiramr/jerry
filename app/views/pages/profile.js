@@ -38,8 +38,8 @@ const renderArticles = (articles, wikiSlug) => {
 /**
  * View public profile page.
  * @param {object} props
- * @param {import("../../model/index.d.ts").User | null | undefined} props.user
- * @param {import("../../model/index.d.ts").User} props.profileUser
+ * @param {import("../../model/index.d.ts").UserView | null | undefined} props.user
+ * @param {import("../../model/index.d.ts").UserView} props.profileUser
  * @param {{ slug: string, name: string, description: string, articles: {slug: string, name: string}[] }[] } props.wikis
  */
 export const profilePage = ({ user, profileUser, wikis }) =>

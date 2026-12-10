@@ -86,6 +86,10 @@ export const wikiPage = ({
       <header class="page-header">
         <h1>${wiki.name}</h1>
         ${wiki.description && html`<p class="subtitle">${wiki.description}</p>`}
+        <p class="subtitle">
+          Last updated by ${wiki.last_updated_by} on
+          ${new Date(wiki.last_updated_at).toLocaleDateString()}
+        </p>
         ${
           canEdit &&
           button("Edit Wiki", {

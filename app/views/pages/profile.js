@@ -104,7 +104,7 @@ export const editProfilePage = ({ user, error = null }) =>
             type: "password",
             placeholder: "Confirm your new password (optional)",
           })}          
-          ${button("Update Account")};
+          ${button("Update Account")}
         </form>
         <form method="post" action="/delete-account" id="deleteAccountForm">
         <script>

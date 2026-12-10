@@ -44,13 +44,9 @@ export function profileRouter() {
     render(res, editProfilePage({ user: req.user }));
   });
 
-  // POST /profile
-  // Updates profile
-  router.post("/", async (req, res) => {
+  router.post("/edit", async (req, res) => {
     const user = req.user;
   });
-
-  router.delete("/", async (req, res) => {});
 
   return router;
 }

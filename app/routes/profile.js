@@ -3,7 +3,7 @@ import { requireLoginPage } from "../middleware/session.js";
 import { render } from "../views/html.js";
 
 import * as users from "../model/users.js";
-import { profilePage } from "../views/pages/profile.js";
+import { editProfilePage, profilePage } from "../views/pages/profile.js";
 
 export function profileRouter() {
   const router = express.Router();
@@ -35,10 +35,13 @@ export function profileRouter() {
       res,
       profilePage({
         user: req.user,
-        profileUser: req.user,
         wikis: Object.values(wikis),
       }),
     );
+  });
+
+  router.get("/edit", async (req, res) => {
+    render(res, editProfilePage({ user: req.user }));
   });
 
   // POST /profile

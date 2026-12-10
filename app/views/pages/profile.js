@@ -39,19 +39,18 @@ const renderArticles = (articles, wikiSlug) => {
  * View public profile page.
  * @param {object} props
  * @param {import("../../model/index.d.ts").UserView | null | undefined} props.user
- * @param {import("../../model/index.d.ts").UserView} props.profileUser
  * @param {{ slug: string, name: string, description: string, articles: {slug: string, title: string}[] }[] } props.wikis
  */
-export const profilePage = ({ user, profileUser, wikis }) =>
+export const profilePage = ({ user, wikis }) =>
   layout({
-    title: `Profile of ${profileUser.username}`,
+    title: `Profile of ${user.username}`,
     user,
     body: html`
       <div class="card">
-        <h1>Profile of ${profileUser.username}</h1>
-        <p class="subtitle">Email: ${profileUser.email}</p>
+        <h1>Profile of ${user.username}</h1>
+        <p class="subtitle">Email: ${user.email}</p>
         <p class="subtitle">
-          Joined: ${new Date(profileUser.created_at).toLocaleDateString()}
+          Joined: ${new Date(user.created_at).toLocaleDateString()}
         </p>
         <h2>Wikis</h2>
         ${
@@ -65,7 +64,7 @@ export const profilePage = ({ user, profileUser, wikis }) =>
 /**
  * Account page.
  * @param {object} props
- * @param {import("../../model/index.d.ts").User | null | undefined} props.user
+ * @param {import("../../model/index.d.ts").UserView | null | undefined} props.user
  * @param {string | null} [props.error]
  */
 export const editProfilePage = ({ user, error = null }) =>

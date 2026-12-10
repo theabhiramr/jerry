@@ -7,7 +7,7 @@ import { layout, field, button, alert } from "../components.js";
  * @param {import("../../model/index.d.ts").User | null | undefined} props.user
  * @param {string | null} [props.error]
  */
-export const accountPage = ({ user, error = null }) =>
+export const editAccountPage = ({ user, error = null }) =>
   layout({
     title: "Account",
     user,
@@ -18,7 +18,7 @@ export const accountPage = ({ user, error = null }) =>
 
         ${alert(error, "error")}
 
-        <form method="post" action="/account" id="accountForm">
+        <form method="post" action="/profile" id="accountForm">
           ${field({
             label: "Username",
             name: "username",
@@ -32,10 +32,30 @@ export const accountPage = ({ user, error = null }) =>
             value: user?.email || "",
             required: true,
           })}
-          ${button("Change Password", { type: "button", onclick: 'window.location.href="/change-password"' })}
-          ${button("Delete Account", { type: "button", onclick: 'window.location.href="/delete-account"' })}
-          ${button("Update Account")}
+          ${field({
+            label: "New Password",
+            name: "password",
+            type: "password",
+            placeholder: "Enter a new password (optional)",
+          })}
+          ${field({
+            label: "Confirm New Password",
+            name: "confirmPassword",
+            type: "password",
+            placeholder: "Confirm your new password (optional)",
+          })}          
+          ${button("Update Account")};
         </form>
-      </div>
-    `,
+        <form method="post" action="/delete-account" id="deleteAccountForm">
+        <script>
+          document.getElementById('accountForm').addEventListener('submit', function (event) {
+            const password = document.getElementsByName('password')[0].value;
+            const confirmPassword = document.getElementsByName('confirmPassword')[0].value;
+            if (password !== confirmPassword) {
+              event.preventDefault();
+              alert('Passwords do not match!');
+            }
+          });
+        </script>
+      </div>`,
   });

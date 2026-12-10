@@ -36,7 +36,7 @@ export const findUserId = async (pool, token) =>
 export const findUser = async (pool, token) =>
   (await one(
     pool,
-    `SELECT u.id, u.username
+    `SELECT u.id, u.username, u.email
        FROM sessions s
        JOIN users u ON u.id = s.user_id
       WHERE s.token = $1 AND s.expires_at > now() AND u.active`,

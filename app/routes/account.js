@@ -7,6 +7,7 @@ import { registerPage } from "../views/pages/register.js";
 import { cookieOptions, verifyLogin } from "../auth.js";
 import * as sessions from "../model/sessions.js";
 import * as users from "../model/users.js";
+import * as auth from "../auth.js";
 
 export function accountRouter() {
   const router = express.Router();
@@ -40,7 +41,7 @@ export function accountRouter() {
       return fail("Password must be at least 8 characters long.");
     }
 
-    const passwordHash = await users.hashPassword(password);
+    const passwordHash = await auth.hashPassword(password);
 
     const userId = await users.create(req.db, {
       username,

@@ -5,14 +5,14 @@
 import { html } from "./html.js";
 
 /**
- * @import { User } from "../model/index.d.ts"
+ * @import { UserView } from "../model/index.d.ts"
  */
 
 /**
  * Full page shell: <head>, shared styles, navbar and main content.
  * @param {object} props
  * @param {string} props.title
- * @param {User | null | undefined} props.user
+ * @param {UserView | null | undefined} props.user
  * @param {import("./html.js").SafeHtml} props.body
  */
 export const layout = ({ title, user, body }) =>
@@ -38,7 +38,7 @@ export const layout = ({ title, user, body }) =>
 
 /**
  * Top bar. Shows the logged-in user and a logout button, or login/register links.
- * @param {User | null | undefined} user
+ * @param {UserView | null | undefined} user
  */
 export const navbar = (user) => html`
   <nav class="navbar">

@@ -74,9 +74,9 @@ export function wikiRouter() {
     // the routes behind those buttons check permissions again themselves
     const membership = req.user
       ? await sites.userSiteRole(req.db, {
-          siteId: wiki.id,
-          userId: req.user.id,
-        })
+        siteId: wiki.id,
+        userId: req.user.id,
+      })
       : null;
 
     render(
@@ -113,9 +113,13 @@ export function wikiRouter() {
     const values = {
       title: String(req.body.title ?? "").trim(),
       content: String(req.body.content ?? "").trim(),
-      topics: req.body.topics.map(String).map((s) => s.trim()).filter(Boolean),
+      topics:
+        req.body.topics
+          ?.map(String)
+          .map((s) => s.trim())
+          .filter(Boolean) ?? [],
     };
-      const fail = (status, error) =>
+    const fail = (status, error) =>
       render(
         res,
         newArticlePage({ user: req.user, wiki, values, error }),
@@ -134,7 +138,7 @@ export function wikiRouter() {
       return fail(403, "You don't have permission to publish in this wiki.");
     }
 
-    if (!values.title || !values.content || !values.topic) {
+    if (!values.title || !values.content) {
       return fail(400, "Please fill in all fields.");
     }
 
@@ -250,9 +254,9 @@ export function wikiRouter() {
     // only decides whether Edit/Delete show; their routes check again
     const membership = req.user
       ? await sites.userSiteRole(req.db, {
-          siteId: wiki.id,
-          userId: req.user.id,
-        })
+        siteId: wiki.id,
+        userId: req.user.id,
+      })
       : null;
 
     render(

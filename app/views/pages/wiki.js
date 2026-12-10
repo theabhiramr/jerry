@@ -39,7 +39,11 @@ export const newWikiPage = ({ user, values = {}, error = null }) =>
               title:
                 "Lowercase letters, numbers and single hyphens, e.g. my-wiki",
               hint: html`Your wiki's URL:
-                <code>/<span data-slug-preview>${values.slug}</span></code>`,
+                <code
+                  >jerry.techserv.dev/<span data-slug-preview
+                    >${values.slug}</span
+                  ></code
+                >`,
             })}
           </slug-field>
           ${field({
@@ -160,7 +164,7 @@ const editWikiPage = ({ user, wiki, values = {}, error = null }) =>
             value: wiki.slug,
             readonly: true,
             hint: html`Your wiki is at
-              <strong>jerry.techserv.org/${wiki.slug}</strong>. The URL can't be
+              <strong>jerry.techserv.dev/${wiki.slug}</strong>. The URL can't be
               changed after the wiki is created.`,
           })}
           ${field({

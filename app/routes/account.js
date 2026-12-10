@@ -4,7 +4,7 @@ import express from "express";
 import { render } from "../views/html.js";
 import { loginPage } from "../views/pages/login.js";
 import { registerPage } from "../views/pages/register.js";
-import { cookieOptions, verifyLogin, hashPassword } from "../auth.js";
+import { cookieOptions, verifyLogin } from "../auth.js";
 import * as sessions from "../model/sessions.js";
 import * as users from "../model/users.js";
 
@@ -20,17 +20,16 @@ export function accountRouter() {
     const username = String(req.body.username ?? "").trim();
     const email = String(req.body.email ?? "").trim();
     const password = String(req.body.password ?? "");
-    const confirmPassword = String(req.body.confirmPassword ?? "");
-    const fail = (error) =>
-      render(res, registerPage({ user: null, error }), 400);
+    const fail = (error) => render(res, loginPage({ user: null, error }), 400);
 
     if (!username || !email || !password) {
       return fail("Not all fields were filled in.");
     }
 
-    // same 25-character limit as the API's register route
-    if (!/^[a-zA-Z0-9_]{1,25}$/.test(username)) {
-      return fail("Username must be 1–25 letters, numbers or underscores.");
+    if (!/^[a-zA-Z0-9_]+$/.test(username)) {
+      return fail(
+        "Username can only contain letters, numbers and underscores.",
+      );
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -41,26 +40,15 @@ export function accountRouter() {
       return fail("Password must be at least 8 characters long.");
     }
 
-    if (password !== confirmPassword) {
-      return fail("Passwords do not match.");
-    }
+    const passwordHash = await users.hashPassword(password);
 
-    const passwordHash = await hashPassword(password);
-
-    let userId;
-    try {
-      const { rows } = await users.create(req.db, {
-        username,
-        email,
-        passwordHash,
-      });
-      userId = rows[0].id;
-    } catch (err) {
-      if (err.code === "23505") {
-        // unique violation on users.username
-        return fail("Username already exists.");
-      }
-      throw err;
+    const userId = await users.create(req.db, {
+      username,
+      email,
+      passwordHash,
+    });
+    if (!userId) {
+      return fail("Username already exists.");
     }
 
     const token = await sessions.create(req.db, userId);

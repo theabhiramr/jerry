@@ -7,7 +7,7 @@ import { renderMarkdown } from "../../markdown.js";
  * @param {object} props
  * @param {import("../components.js").User | null | undefined} props.user
  * @param {{ slug: string, name: string }} props.wiki
- * @param {{ title?: string, content?: string, topic?: string }} [props.values]
+ * @param {{ title?: string, content?: string, topics?: [String] }} [props.values]
  *   refills the form after an error
  * @param {string | null} [props.error]
  * @param {string | null} [props.success]
@@ -45,9 +45,9 @@ export const newArticlePage = ({
           })}
           ${field({
             label: "Topic",
-            name: "topic",
-            value: values.topic,
-            placeholder: "Enter the topic",
+            name: "topics",
+            value: values.topics.split(",") || [],
+            placeholder: "Enter topics",
             required: true,
           })}
           ${field({

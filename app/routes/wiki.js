@@ -113,9 +113,9 @@ export function wikiRouter() {
     const values = {
       title: String(req.body.title ?? "").trim(),
       content: String(req.body.content ?? "").trim(),
-      topic: String(req.body.topic ?? "").trim(),
+      topics: req.body.topics.map((String).map((s) => s.trim()).filter(Boolean),  
     };
-    const fail = (status, error) =>
+      const fail = (status, error) =>
       render(
         res,
         newArticlePage({ user: req.user, wiki, values, error }),

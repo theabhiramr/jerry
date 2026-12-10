@@ -46,7 +46,7 @@ export const navbar = (user) => html`
     <div class="navbar-right">
       ${
         user
-          ? html`<span class="navbar-user">${user.username}</span>
+          ? html`<a href="/profile" <span class="navbar-user">${user.username}</span>
               <form method="post" action="/logout" class="navbar-form">
                 <button type="submit" class="navbar-link">Log out</button>
               </form>`
@@ -70,7 +70,9 @@ export const button = (
 ) =>
   href
     ? html`<a href="${href}" class="btn btn-${variant}">${label}</a>`
-    : html`<button type="${type}" class="btn btn-${variant}">${label}</button>`;
+    : html`<button type="${type}" class="btn btn-${variant}" onclick="">
+        ${label}
+      </button>`;
 
 /**
  * Labelled input or textarea. Pass `value` to refill a form after an error.

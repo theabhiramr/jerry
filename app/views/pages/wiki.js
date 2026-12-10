@@ -13,7 +13,6 @@ import { SLUG_PATTERN } from "../../wikis.js";
 export const newWikiPage = ({ user, values = {}, error = null }) =>
   layout({
     title: "Create a Wiki",
-    narrow: true,
     user,
     body: html`
       <div class="card">
@@ -62,7 +61,8 @@ export const newWikiPage = ({ user, values = {}, error = null }) =>
  * @param {object} props
  * @param {import("../components.js").User | null | undefined} props.user
  * @param {{ slug: string, name: string, description: string }} props.wiki
- * @param {{ slug: string, title: string }[]} props.articles
+ * @param {import("../../model/index.d.ts").ArticleSummary[]} props.articles
+ *   from pages.listBySite
  * @param {boolean} [props.canPublish] admin or editor: show "Create a new article"
  * @param {boolean} [props.canEdit] admin: show edit and delete controls
  * @param {string | null} [props.error]

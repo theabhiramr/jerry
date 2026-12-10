@@ -79,14 +79,16 @@ export const newArticlePage = ({
 const formatDate = (date) =>
   new Date(date).toLocaleDateString("en-US", { dateStyle: "medium" });
 
+const formatTime = (date) =>
+  new Date(date).toLocaleTimeString("en-US", { timeStyle: "short" });
+
 /**
  * Article page (GET /:wiki/:slug).
  * @param {object} props
  * @param {import("../components.js").User | null | undefined} props.user
  * @param {{ slug: string, name: string }} props.wiki
- * @param {{ slug: string, title: string, content: string, meta: { topic?: string },
- *   author: string | null, revised_at: string }} props.article
- *   from pages.findBySlug; author is null if the account was deleted
+ * @param {import("../../model/index.d.ts").Article} props.article
+ *   from pages.findBySlug (req.article)
  * @param {boolean} [props.canEdit] admin or editor of the wiki: show Edit/Delete
  */
 export const articlePage = ({ user, wiki, article, canEdit = false }) =>
@@ -100,7 +102,8 @@ export const articlePage = ({ user, wiki, article, canEdit = false }) =>
           <h1>${article.title}</h1>
           <p class="subtitle">
             Last edited by ${article.author ?? "[Deleted]"} on
-            ${formatDate(article.revised_at)}
+            ${formatDate(article.revised_at)} at
+            ${formatTime(article.revised_at)}.
           </p>
           ${
             article.meta?.topic &&
@@ -136,6 +139,16 @@ export const articlePage = ({ user, wiki, article, canEdit = false }) =>
     `,
   });
 
+/**
+ * Edit-article form (GET/POST /:wiki/:slug/edit).
+ * @param {object} props
+ * @param {import("../components.js").User | null | undefined} props.user
+ * @param {{ slug: string, name: string }} props.wiki
+ * @param {Pick<import("../../model/index.d.ts").Article, "slug" | "title" | "content" | "meta">} props.article
+ *   req.article, or after a failed save the submitted values, e.g.
+ *   { ...req.article, title, content, meta: { topic } }
+ * @param {string | null} [props.error]
+ */
 export const editArticlePage = ({ user, wiki, article, error = null }) =>
   layout({
     title: `Edit Article · ${article.title} · ${wiki.name}`,

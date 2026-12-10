@@ -1,6 +1,6 @@
 import express from "express";
-import { createRequire } from "module";
-import fs from "fs";
+// import { createRequire } from "module";
+// import fs from "fs";
 import path from "path";
 import cookieParser from "cookie-parser";
 import { database } from "./middleware/db.js";
@@ -9,13 +9,13 @@ import { apiRouter } from "./routes/api.js";
 import { wikiRouter } from "./routes/wiki.js";
 import { accountRouter } from "./routes/account.js";
 
-const require = createRequire(import.meta.url);
+// const require = createRequire(import.meta.url);
 const publicDir = path.join(import.meta.dirname, "..", "public");
-
-const dependencies = {
-  marked: "marked.esm.js",
-  dedent: "dedent.mjs",
-};
+//
+// const dependencies = {
+//   marked: "marked.esm.js",
+//   dedent: "dedent.mjs",
+// };
 
 export function createApp({ pool }) {
   const app = express();

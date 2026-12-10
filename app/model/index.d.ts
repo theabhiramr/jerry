@@ -17,7 +17,34 @@ export interface Site {
   created_at: Date;
 }
 
+/** A row in the pages table (an article's metadata; content is in revisions). */
 export interface Page {
   id: number;
   site_id: number;
+  title: string;
+  slug: string;
+  current_revision_id: number | null;
+  meta: { topic?: string };
+  created_at: Date;
+  updated_at: Date;
+  deleted_at: Date | null;
+}
+
+/** One article in a wiki's list: what pages.listBySite returns. */
+export type ArticleSummary = Pick<
+  Page,
+  "id" | "site_id" | "title" | "slug" | "meta" | "created_at" | "updated_at"
+>;
+
+/**
+ * A full article with its current content: what pages.findBySlug returns,
+ * and what loadArticle puts on req.article.
+ */
+export interface Article extends ArticleSummary {
+  /** markdown from the current revision */
+  content: string;
+  /** username of the current revision's author; null if the account was deleted */
+  author: string | null;
+  /** when the current revision was written, i.e. last edited */
+  revised_at: Date;
 }

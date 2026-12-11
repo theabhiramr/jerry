@@ -148,15 +148,16 @@ export function wikiRouter() {
     }
 
     try {
-      await req.tx((client) =>
-        pages.createArticle(client, {
-          siteId: wiki.id,
-          title: values.title,
-          slug,
-          content: values.content,
-          authorId: req.user.id,
-          meta: { topic: values.topic },
-        }),
+      await req.tx(
+        async (client) =>
+          await pages.createArticle(client, {
+            siteId: wiki.id,
+            title: values.title,
+            slug,
+            content: values.content,
+            authorId: req.user.id,
+            meta: { topic: values.topic },
+          }),
       );
     } catch (err) {
       if (err.code === "23505") {

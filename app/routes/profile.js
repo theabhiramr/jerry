@@ -46,6 +46,7 @@ export function profileRouter() {
   });
 
   router.post("/edit", async (req, res) => {
+    console.log(`edit req with ${JSON.stringify(req.body)}`);
     const user = req.user;
     const { username, email, password } = req.body;
 
@@ -63,16 +64,23 @@ export function profileRouter() {
       return res.status(400).send("Email address is not valid.");
     }
 
-    if (!password || password.length < 0) {
-      await users.updateUser(req.db, user.id, { username, email, hash: null });
-    } else {
-      const passwordHash = await auth.hashPassword(password);
-      await users.updateUser(req.db, user.id, {
-        username,
-        email,
-        hash: passwordHash,
-      });
-    }
+    await req.tx(async (client) => {
+      if (!password || password.length < 0) {
+        await users.updateUser(client, user.id, {
+          username,
+          email,
+          hash: null,
+        });
+      } else {
+        const passwordHash = await auth.hashPassword(password);
+        await users.updateUser(client, user.id, {
+          username,
+          email,
+          hash: passwordHash,
+        });
+      }
+    });
+    res.redirect(303, "/profile");
   });
 
   return router;

@@ -265,6 +265,13 @@ body {
   color: #555;
 }
 
+.wiki-link {
+  font-size: 24px;
+  display: inline-block;
+  margin-top: 12px;
+  color: #4f46e5;
+}
+
 .wiki-list {
   list-style: none;
   padding: 0;

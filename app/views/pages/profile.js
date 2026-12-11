@@ -59,6 +59,7 @@ export const profilePage = ({ user, wikis }) =>
             : renderWikis(wikis)
         }
       </div>
+      ${user.id === user.id && button("Edit Profile", { href: "/profile/edit" })}
     `,
   });
 /**

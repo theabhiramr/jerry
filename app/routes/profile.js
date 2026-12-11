@@ -3,6 +3,7 @@ import { requireLoginPage } from "../middleware/session.js";
 import { render } from "../views/html.js";
 
 import * as users from "../model/users.js";
+import * as auth from "../auth.js";
 import { editProfilePage, profilePage } from "../views/pages/profile.js";
 
 export function profileRouter() {
@@ -46,6 +47,26 @@ export function profileRouter() {
 
   router.post("/edit", async (req, res) => {
     const user = req.user;
+    const { username, email, password } = req.body;
+
+    if (!username || !email) {
+      return res.status(400).send("Username and email are required.");
+    }
+
+    if (!/^[a-zA-Z0-9_]+$/.test(username)) {
+      return res.status(400).send("Username can only contain letters, numbers and underscores.");
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).send("Email address is not valid.");
+    }
+
+    if (!password || password.length < 0) {
+      await users.update(req.db, user.id, { username, email });
+    } else {
+      const passworddHash await auth.hashPassword(password);
+      await users.updateUser(req.db, user.id, { username, email, passwordHash });
+    }
   });
 
   return router;

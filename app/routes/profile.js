@@ -54,7 +54,9 @@ export function profileRouter() {
     }
 
     if (!/^[a-zA-Z0-9_]+$/.test(username)) {
-      return res.status(400).send("Username can only contain letters, numbers and underscores.");
+      return res
+        .status(400)
+        .send("Username can only contain letters, numbers and underscores.");
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -62,10 +64,14 @@ export function profileRouter() {
     }
 
     if (!password || password.length < 0) {
-      await users.update(req.db, user.id, { username, email });
+      await users.updateUser(req.db, user.id, { username, email, hash: null });
     } else {
-      const passworddHash await auth.hashPassword(password);
-      await users.updateUser(req.db, user.id, { username, email, passwordHash });
+      const passwordHash = await auth.hashPassword(password);
+      await users.updateUser(req.db, user.id, {
+        username,
+        email,
+        hash: passwordHash,
+      });
     }
   });
 

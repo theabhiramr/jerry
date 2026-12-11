@@ -19,7 +19,10 @@ function dropdown(label, name, options, selectedValue, required = false) {
     <select name="${name}" id="${name}" ${required ? "required" : ""}>
       ${options.map(
         (option) => html`
-          <option value="${option.value}" ?selected=${option.value === selectedValue}>
+          <option
+            value="${option.value}"
+            ?selected=${option.value === selectedValue}
+          >
             ${option.label}
           </option>
         `,
@@ -31,11 +34,7 @@ function dropdown(label, name, options, selectedValue, required = false) {
 export const newArticlePage = ({
   user,
   wiki,
-<<<<<<< HEAD
-  values = {title: "", content: "", topic: "" },
-=======
   values = { title: "", content: "", topics: [] },
->>>>>>> f95f0af (fix: fixed selector errors)
   error = null,
   success = null,
 }) =>
@@ -45,7 +44,8 @@ export const newArticlePage = ({
     body: html`
       <div class="card">
         <h1>Create an Article</h1>
-        <select name="flairs" id="flairs" multiple> Topics
+        <select name="flairs" id="flairs" multiple>
+          Topics
           <option value="Location">Location</option>
           <option value="Weapon">Weapon</option>
           <option value="Race">Race</option>
@@ -199,7 +199,8 @@ export const editArticlePage = ({ user, wiki, article, error = null }) =>
       <div class="card">
         <h1>Edit Article</h1>
         <p class="subtitle">Make changes to your article.</p>
-        <select name="flairs" id="flairs" multiple> Change topic
+        <select name="flairs" id="flairs" multiple>
+          Change topic
           <option value="Location">Location</option>
           <option value="Weapon">Weapon</option>
           <option value="Race">Race</option>

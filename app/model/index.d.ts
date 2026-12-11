@@ -26,7 +26,7 @@ export interface Page {
   title: string;
   slug: string;
   current_revision_id: number | null;
-  meta: { topic?: string };
+  meta: { topics?: string[] };
   created_at: Date;
   updated_at: Date;
   deleted_at: Date | null;

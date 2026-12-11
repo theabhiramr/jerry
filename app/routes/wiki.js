@@ -18,6 +18,18 @@ import { RESERVED_ARTICLE_SLUGS, validateWiki } from "../wikis.js";
 
 const CAN_PUBLISH = new Set(["admin", "editor"]);
 
+/**
+ * Form field -> trimmed, non-empty topics. urlencoded bodies send one value
+ * as a string and several as an array, so normalise both.
+ * @param {unknown} raw
+ * @returns {string[]}
+ */
+const parseTopics = (raw) =>
+  [raw ?? []]
+    .flat()
+    .map((s) => String(s).trim())
+    .filter(Boolean);
+
 export function wikiRouter() {
   const router = express.Router();
 
@@ -113,11 +125,7 @@ export function wikiRouter() {
     const values = {
       title: String(req.body.title ?? "").trim(),
       content: String(req.body.content ?? "").trim(),
-      topics:
-        req.body.topics
-          ?.map(String)
-          .map((s) => s.trim())
-          .filter(Boolean) ?? [],
+      topics: parseTopics(req.body.topics),
     };
     const fail = (status, error) =>
       render(
@@ -156,7 +164,7 @@ export function wikiRouter() {
             slug,
             content: values.content,
             authorId: req.user.id,
-            meta: { topic: values.topic },
+            meta: { topics: values.topics },
           }),
       );
     } catch (err) {
@@ -321,7 +329,7 @@ export function wikiRouter() {
 
       const title = String(req.body.title ?? "").trim();
       const content = String(req.body.content ?? "").trim();
-      const topic = String(req.body.topic ?? "").trim();
+      const topics = parseTopics(req.body.topics);
 
       // re-show what the user typed, not the saved version
       const fail = (status, error) =>
@@ -330,7 +338,7 @@ export function wikiRouter() {
           editArticlePage({
             user: req.user,
             wiki,
-            article: { ...article, title, content, meta: { topic } },
+            article: { ...article, title, content, meta: { topics } },
             error,
           }),
           status,
@@ -342,7 +350,7 @@ export function wikiRouter() {
           "You don't have permission to edit articles in this wiki.",
         );
       }
-      if (!title || !content || !topic) {
+      if (!title || !content || !topics.length) {
         return fail(400, "Please fill in all fields.");
       }
 
@@ -352,7 +360,7 @@ export function wikiRouter() {
           title,
           content,
           authorId: req.user.id,
-          meta: { ...article.meta, topic },
+          meta: { ...article.meta, topics },
         }),
       );
 

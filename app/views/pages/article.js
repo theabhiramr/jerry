@@ -46,7 +46,7 @@ export const newArticlePage = ({
           })}
           ${dropdown({
             label: "Topic",
-            name: "topic",
+            name: "topics",
             options: [
               { value: "", label: "Select a topic" },
               { value: "Location", label: "Location" },
@@ -59,7 +59,7 @@ export const newArticlePage = ({
               { value: "Spell", label: "Spell" },
               { value: "Other", label: "Other" },
             ],
-            selectedValue: values.topics || "",
+            selectedValue: values.topics?.[0] ?? "",
             required: true,
           })}
           ${field({
@@ -118,8 +118,8 @@ export const articlePage = ({ user, wiki, article, canEdit = false }) =>
             ${formatTime(article.revised_at)}.
           </p>
           ${
-            article.meta?.topic &&
-            html`<span class="topic">Topic: ${article.meta.topic}</span>`
+            article.meta?.topics?.length &&
+            html`<span class="topic">Topics: ${article.meta.topics.join(", ")}</span>`
           }
           ${
             canEdit &&
@@ -158,7 +158,7 @@ export const articlePage = ({ user, wiki, article, canEdit = false }) =>
  * @param {{ slug: string, name: string }} props.wiki
  * @param {Pick<import("../../model/index.d.ts").Article, "slug" | "title" | "content" | "meta">} props.article
  *   req.article, or after a failed save the submitted values, e.g.
- *   { ...req.article, title, content, meta: { topic } }
+ *   { ...req.article, title, content, meta: { topics } }
  * @param {string | null} [props.error]
  */
 export const editArticlePage = ({ user, wiki, article, error = null }) =>
@@ -169,7 +169,7 @@ export const editArticlePage = ({ user, wiki, article, error = null }) =>
       <div class="card">
         <h1>Edit Article</h1>
         <p class="subtitle">Make changes to your article.</p>
-       
+
         <form
           method="post"
           action="/${wiki.slug}/${article.slug}/edit"
@@ -205,7 +205,7 @@ export const editArticlePage = ({ user, wiki, article, error = null }) =>
               { value: "Spell", label: "Spell" },
               { value: "Other", label: "Other" },
             ],
-            selectedValue: value.topics || "",
+            selectedValue: article.meta.topics?.[0] ?? "",
             required: true,
           })}
           ${button("Update Article")}

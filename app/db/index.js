@@ -14,6 +14,7 @@ export function createPool(connectionString) {
  * @param {any[]} params
  */
 export function query(db, sql, params) {
+  console.log(`running query of "${sql}" with params ${params}`);
   return db.query(sql, params);
 }
 
@@ -23,6 +24,7 @@ export function query(db, sql, params) {
  * @param {any[]} params
  */
 export async function one(db, sql, params) {
+  console.log(`running one query of "${sql}" with params ${params}`);
   return (await db.query(sql, params)).rows[0];
 }
 

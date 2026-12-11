@@ -65,7 +65,7 @@ export const getUserPages = (pool, userId) =>
  * @param {string} props.hash | null
  */
 export const updateUser = (pool, userId, { username, email, hash }) =>
-  one(
+  query(
     pool,
     `
     UPDATE users

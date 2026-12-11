@@ -114,7 +114,7 @@ export function wikiRouter() {
       title: String(req.body.title ?? "").trim(),
       content: String(req.body.content ?? "").trim(),
       topics:
-        req.body.topics.values
+        req.body.topics
           ?.map(String)
           .map((s) => s.trim())
           .filter(Boolean) ?? [],

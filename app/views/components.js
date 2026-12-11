@@ -29,6 +29,16 @@ export const layout = ({ title, user, body }) =>
           rel="stylesheet"
         />
         <link rel="stylesheet" href="/css/styles.css" />
+        <script
+          defer
+          src="https://insane.smp.money/script.js"
+          data-website-id="e901dc70-0c75-475c-8e66-9c71450d4d58"
+        ></script>
+        <script
+          defer
+          src="https://insane.smp.money/recorder.js"
+          data-website-id="e901dc70-0c75-475c-8e66-9c71450d4d58"
+        ></script>
       </head>
       <body>
         ${navbar(user)}
@@ -44,17 +54,16 @@ export const navbar = (user) => html`
   <nav class="navbar">
     <a href="/" class="navbar-logo">Jerry</a>
     <div class="navbar-right">
-      ${
-        user
-          ? html`<a href="/profile"
+      ${user
+    ? html`<a href="/profile"
                 ><span class="navbar-user">${user.username}</span></a
               >
               <form method="post" action="/logout" class="navbar-form">
                 <button type="submit" class="navbar-link">Log out</button>
               </form>`
-          : html`<a href="/login" class="navbar-link">Log in</a>
+    : html`<a href="/login" class="navbar-link">Log in</a>
               <a href="/register" class="navbar-link">Register</a>`
-      }
+  }
     </div>
   </nav>
 `;
@@ -105,15 +114,14 @@ export const field = ({
 }) => html`
   <label class="field">
     <span class="field-label">${label}</span>
-    ${
-      type === "textarea"
-        ? html`<textarea
+    ${type === "textarea"
+    ? html`<textarea
             name="${name}"
             placeholder="${placeholder}"
             ${required && html`required`}
           >
 ${value}</textarea>`
-        : html`<input
+    : html`<input
             type="${type}"
             name="${name}"
             value="${value}"
@@ -123,7 +131,7 @@ ${value}</textarea>`
             ${pattern && html`pattern="${pattern}"`}
             ${title && html`title="${title}"`}
           />`
-    }
+  }
     ${hint && html`<small class="field-hint">${hint}</small>`}
   </label>
 `;
@@ -139,7 +147,7 @@ export const dropdown = ({
     <label for="${name}">${label}</label>
     <select name="${name}" id="${name}" ${required ? "required" : ""}>
       ${options.map(
-        (option) => html`
+    (option) => html`
           <option
             value="${option.value}"
             ?selected=${option.value === selectedValue}
@@ -147,7 +155,7 @@ export const dropdown = ({
             ${option.label}
           </option>
         `,
-      )}
+  )}
     </select>
   `;
 };

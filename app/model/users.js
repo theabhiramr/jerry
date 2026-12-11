@@ -69,9 +69,9 @@ export const updateUser = (pool, userId, { username, email, hash }) =>
     pool,
     `
     UPDATE users
-    SET username = coalesce(username, $2),
-        email    = coalesce(email, $3),
-        hash     = coalesce(hash, $4)
+    SET username = coalesce($2, username),
+        email    = coalesce($3, email),
+        hash     = coalesce($4, hash)
     WHERE id = $1
     `,
     [userId, username, email, hash],

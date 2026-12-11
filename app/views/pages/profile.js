@@ -78,7 +78,7 @@ export const editProfilePage = ({ user, error = null }) =>
 
         ${alert(error, "error")}
 
-        <form method="post" action="/profile" id="accountForm">
+        <form method="post" action="/profile/edit" id="accountForm">
           ${field({
             label: "Username",
             name: "username",

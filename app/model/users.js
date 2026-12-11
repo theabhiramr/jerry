@@ -67,3 +67,24 @@ export const getUserPages = (pool, userId) =>
     `,
     [userId],
   );
+
+/**
+ * @param {pg.Pool | pg.PoolClient } pool
+ * @param {number} userId
+ * @param {object} props
+ * @param {string} props.username | null
+ * @param {string} props.email | null
+ * @param {string} props.hash | null
+ */
+export const updateUser = (pool, userId, { username, email, hash }) =>
+  one(
+    pool,
+    `
+    UPDATE users
+    SET username = coalesce(username, $2),
+        email    = coalesce(email, $3),
+        hash     = coalesce(hash, $4)
+    WHERE id = $1
+    `,
+    [userId, username, email, hash],
+  );

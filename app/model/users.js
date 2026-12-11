@@ -14,18 +14,6 @@ export const create = (pool, { username, email, passwordHash }) =>
 
 /**
  * @param {pg.Pool | pg.PoolClient } pool
- * @param {{ username: string, email?: string, passwordHash: string }} user
- * @returns {Promise<import("pg").QueryResult<import("./index.d.ts").User>>}
- */
-export const update = (pool, { username?, email?, passwordHash? }) =>
-  query(
-    pool,
-    `UPDATE users SET email = $1, hash = $2 WHERE username = $3 RETURNING id, username, email, created_at`,
-    [email || null, passwordHash, username],
-  );
-
-/**
- * @param {pg.Pool | pg.PoolClient } pool
  * @param {string} username
  * TODO: this is ugly...
  *
@@ -76,7 +64,7 @@ export const getUserPages = (pool, userId) =>
  * @param {string} props.email | null
  * @param {string} props.hash | null
  */
-export const updateUser = (pool, userId, { username?, email?, hash? }) =>
+export const updateUser = (pool, userId, { username, email, hash }) =>
   one(
     pool,
     `

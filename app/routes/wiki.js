@@ -74,9 +74,9 @@ export function wikiRouter() {
     // the routes behind those buttons check permissions again themselves
     const membership = req.user
       ? await sites.userSiteRole(req.db, {
-        siteId: wiki.id,
-        userId: req.user.id,
-      })
+          siteId: wiki.id,
+          userId: req.user.id,
+        })
       : null;
 
     render(
@@ -114,7 +114,7 @@ export function wikiRouter() {
       title: String(req.body.title ?? "").trim(),
       content: String(req.body.content ?? "").trim(),
       topics:
-        req.body.topics
+        req.body.topics.values
           ?.map(String)
           .map((s) => s.trim())
           .filter(Boolean) ?? [],
@@ -254,9 +254,9 @@ export function wikiRouter() {
     // only decides whether Edit/Delete show; their routes check again
     const membership = req.user
       ? await sites.userSiteRole(req.db, {
-        siteId: wiki.id,
-        userId: req.user.id,
-      })
+          siteId: wiki.id,
+          userId: req.user.id,
+        })
       : null;
 
     render(

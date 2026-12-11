@@ -128,13 +128,13 @@ ${value}</textarea>`
   </label>
 `;
 
-export const dropdown = (
+export const dropdown = ({
   label,
   name,
   options,
   selectedValue,
   required = false,
-) => {
+}) => {
   return html`
     <label for="${name}">${label}</label>
     <select name="${name}" id="${name}" ${required ? "required" : ""}>

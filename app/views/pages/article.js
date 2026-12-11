@@ -7,7 +7,7 @@ import { renderMarkdown } from "../../markdown.js";
  * @param {object} props
  * @param {import("../../model/index.d.ts").User | null | undefined} props.user
  * @param {{ slug: string, name: string }} props.wiki
- * @param {{ title?: string, content?: string, topic?: string }} [props.values]
+ * @param {{ title?: string, content?: string, topics?: string[] }} [props.values]
  *   refills the form after an error
  * @param {string | null} [props.error]
  * @param {string | null} [props.success]
@@ -31,7 +31,11 @@ function dropdown(label, name, options, selectedValue, required = false) {
 export const newArticlePage = ({
   user,
   wiki,
+<<<<<<< HEAD
   values = {title: "", content: "", topic: "" },
+=======
+  values = { title: "", content: "", topics: [] },
+>>>>>>> f95f0af (fix: fixed selector errors)
   error = null,
   success = null,
 }) =>
@@ -85,7 +89,7 @@ export const newArticlePage = ({
               { value: "Spell", label: "Spell" },
               { value: "Other", label: "Other" },
             ],
-            selectedValue: values.topic || "",
+            selectedValue: values.topics || "",
             required: true,
           })}
           ${field({
@@ -226,11 +230,22 @@ export const editArticlePage = ({ user, wiki, article, error = null }) =>
             placeholder: "Write your article here...",
             required: true,
           })}
-          ${field({
+          ${dropdown({
             label: "Topic",
-            name: "topic",
-            value: article.meta?.topic || "",
-            placeholder: "Enter the topic",
+            name: "topics",
+            options: [
+              { value: "", label: "Select a topic" },
+              { value: "Location", label: "Location" },
+              { value: "Weapon", label: "Weapon" },
+              { value: "Race", label: "Race" },
+              { value: "Government", label: "Government" },
+              { value: "Faction", label: "Faction" },
+              { value: "Item", label: "Item" },
+              { value: "Monster", label: "Monster" },
+              { value: "Spell", label: "Spell" },
+              { value: "Other", label: "Other" },
+            ],
+            selectedValue: values.topics || "",
             required: true,
           })}
           ${button("Update Article")}

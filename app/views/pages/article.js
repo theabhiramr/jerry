@@ -1,5 +1,5 @@
 import { html } from "../html.js";
-import { layout, field, button, alert } from "../components.js";
+import { layout, field, button, alert, dropdown } from "../components.js";
 import { renderMarkdown } from "../../markdown.js";
 
 /**
@@ -12,25 +12,6 @@ import { renderMarkdown } from "../../markdown.js";
  * @param {string | null} [props.error]
  * @param {string | null} [props.success]
  */
-
-function dropdown(label, name, options, selectedValue, required = false) {
-  return html`
-    <label for="${name}">${label}</label>
-    <select name="${name}" id="${name}" ${required ? "required" : ""}>
-      ${options.map(
-        (option) => html`
-          <option
-            value="${option.value}"
-            ?selected=${option.value === selectedValue}
-          >
-            ${option.label}
-          </option>
-        `,
-      )}
-    </select>
-  `;
-}
-
 export const newArticlePage = ({
   user,
   wiki,

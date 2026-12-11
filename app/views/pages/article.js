@@ -169,18 +169,7 @@ export const editArticlePage = ({ user, wiki, article, error = null }) =>
       <div class="card">
         <h1>Edit Article</h1>
         <p class="subtitle">Make changes to your article.</p>
-        <select name="flairs" id="flairs" multiple>
-          Change topic
-          <option value="Location">Location</option>
-          <option value="Weapon">Weapon</option>
-          <option value="Race">Race</option>
-          <option value="Government">Government</option>
-          <option value="Item">Item</option>
-          <option value="Monster">Monster</option>
-          <option value="Spell">Spell</option>
-          <option value="Other">Other</option>
-        </select>
-
+       
         <form
           method="post"
           action="/${wiki.slug}/${article.slug}/edit"
@@ -216,7 +205,7 @@ export const editArticlePage = ({ user, wiki, article, error = null }) =>
               { value: "Spell", label: "Spell" },
               { value: "Other", label: "Other" },
             ],
-            selectedValue: values.topics || "",
+            selectedValue: value.topics || "",
             required: true,
           })}
           ${button("Update Article")}

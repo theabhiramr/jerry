@@ -13,23 +13,11 @@ Welcome to Jerry! This is a worldbuilding website written ENTIRELY in Vanilla JS
 - Express
 - PostgreSQL
 
-## How to Run
+## How to Run (for development)
 
-### Database
+First copy `.env.example` to `.env`.
 
-1. Create database if it doesn't exist:
-
-   ```bash
-   createdb jerry
-   ```
-
-2. Copy the env file and set the database URL:
-
-   ```bash
-   cp .env.example .env
-   ```
-
-3.
+There exists a docker compose configuration for Jerry. This can be run with `docker compose up --watch --build` to run in watch mode. This is for active development. If you just want to run it, just do `docker compose up -d`. This sets up a postgres database, bound to the local port 5433 (to prevent conflicts if there is already a running postgres instance, not necessary to expose it). Jerry will be accessible on `localhost:3000`.
 
 ## Changelog
 
